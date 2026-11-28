@@ -9,7 +9,7 @@
 set -euo pipefail
 
 PROJECT_ID="${GCP_PROJECT_ID:-sd-proj-382223}"
-ENGINE_ID="${AE_ENGINE_ID:-global-gemini-enterprise}"
+ENGINE_ID="${AE_ENGINE_ID:-adani-airports-alphaevolve-engine}"
 LOCATION="${AE_LOCATION:-global}"
 ENABLE_APIS=false
 CHECK_AE=false

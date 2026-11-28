@@ -46,13 +46,13 @@ class Phase0ScaffoldTest(unittest.TestCase):
     def test_alphaevolve_client_builds_expected_base_path(self) -> None:
         client = AlphaEvolveRestClient(
             project_id="sd-proj-382223",
-            engine_id="global-gemini-enterprise",
+            engine_id="adani-airports-alphaevolve-engine",
             location="global",
         )
         self.assertEqual(client.base_url, "https://discoveryengine.googleapis.com")
         self.assertEqual(
             client.base_path,
-            "projects/sd-proj-382223/locations/global/collections/default_collection/engines/global-gemini-enterprise",
+            "projects/sd-proj-382223/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine",
         )
 
     def test_sanitize_relative_path_blocks_traversal(self) -> None:

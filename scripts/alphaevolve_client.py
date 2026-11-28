@@ -164,7 +164,7 @@ class AlphaEvolveRestClient:
     def __init__(
         self,
         project_id: str = DEFAULT_PROJECT_ID,
-        engine_id: str = "global-gemini-enterprise",
+        engine_id: str = "adani-airports-alphaevolve-engine",
         location: str = "global",
         collection: str = "default_collection",
         assistant_id: str = "default_assistant",
