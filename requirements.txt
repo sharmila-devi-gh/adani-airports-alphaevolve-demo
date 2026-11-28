@@ -1,0 +1,9 @@
+# Core AlphaEvolve client & verification scripts run on Python 3 stdlib + gcloud CLI.
+# Install these inside a virtual environment for the demo backend & interactive UI.
+streamlit>=1.40.0
+plotly>=5.24.0
+pandas>=2.2.0
+google-auth>=2.35.0
+requests>=2.32.0
+pyyaml>=6.0.2
+pytest>=8.3.0
