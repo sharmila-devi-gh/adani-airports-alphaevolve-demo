@@ -1,0 +1,14 @@
+title: "Adani Airports Close-Behind Stand & Gate Allocation Optimizer"
+program_language: "python"
+primary_metric: "stand_composite_score"
+seed_files:
+  - "solver.py"
+generation_settings:
+  include_full_program_in_prompt: true
+evolution_settings:
+  parent_sampling_config:
+    pareto_sampling_config:
+      pareto_sampling_probability: 0.35
+evaluator:
+  script: "evaluator.py"
+  method: "evaluate_stand_optimizer"

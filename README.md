@@ -81,7 +81,19 @@ python3 scripts/run_slot_evolution.py --smoke
 python3 scripts/run_slot_evolution.py --max-programs 20 --concurrency 4
 ```
 
-### 5. Push to GitHub
+### 5. Phase 3 — Run Close-Behind Stand & Gate Optimizer (Experiment #2)
+```bash
+# Offline dry-run (verifies EVOLVE-BLOCK markers, 8 hard ramp gates, Top-3 Pareto bundle & Gen-0 baseline):
+python3 scripts/run_stand_evolution.py --dry-run
+
+# Live 5-program smoke test on sd-proj-382223:
+python3 scripts/run_stand_evolution.py --smoke
+
+# Full evolution run (20 programs, concurrency 4, ~4-6 min):
+python3 scripts/run_stand_evolution.py --max-programs 20 --concurrency 4
+```
+
+### 6. Push to GitHub
 ```bash
 git push -u origin main
 ```

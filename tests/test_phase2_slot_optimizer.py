@@ -24,6 +24,13 @@ class Phase2SlotOptimizerTest(unittest.TestCase):
 
     def test_evolve_block_markers_strict_column_zero(self) -> None:
         run_slot_evolution.validate_evolve_block_markers(self.seed_code, "solver.py")
+        from domain.schemas import load_airport_config
+        from experiments.slot_optimizer import solver as slot_solver
+
+        hero = evaluator.load_slot_scenarios(split="hero")[0]
+        lim = slot_solver.extract_capacity_limits(load_airport_config(hero.airport_code), hero)
+        self.assertGreater(lim["dom_pax_per_hour"], 0)
+        self.assertGreater(lim["atm_60"], 0)
 
     def test_gen0_baseline_passes_all_splits_under_latency_budget(self) -> None:
         scores_by_split = {}

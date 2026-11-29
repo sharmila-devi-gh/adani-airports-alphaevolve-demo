@@ -23,7 +23,7 @@ Given `committed_slots` (immutable IATA historic slots), `incoming_requests` (pe
 ## Exact Data Model & Immutable Helpers (NEVER use `getattr` or guess attributes)
 - Call `lim = extract_capacity_limits(config, scenario)` (already defined in `solver.py`) for exact keys:
   `atm_60`, `atm_15`, `sep_standard_min`, `sep_heavy_behind_min`, `curfew_windows_min`, `dom_pax_per_hour`, `int_pax_per_hour`, `mars_w`, `ded_w`, `ded_n`, `stand_buffer_min`.
-- Exact `AirportConfig` attributes: `config.runway`, `config.terminal_capacity`, `config.turnaround_rules` (NO `.terminals`).
+- Exact `AirportConfig` attributes: `config.runway`, `config.terminal`, `config.turnaround_rules` (NO `.terminals`).
 - Exact `SlotRequest` attributes: `request_id`, `airline`, `flight_number`, `sector` (`"DOM"`/`"INT"`), `icao_code` (`"B"`/`"C"`/`"E"`/`"F"`), `pax_arr`, `pax_dep`, `requested_arr_min`, `requested_dep_min`, `min_turn_min`, `max_turn_min`, `max_acceptable_shift_min`, `priority_weight`, `is_vip`, `request_type`.
 - Immutable helpers in `solver.py`: `committed_to_tuples(scenario)`, `extract_capacity_limits(config, scenario)`, `check_candidate_slot(config, scenario, active_flights, req, arr_min, dep_min)`, `compute_assigned_apron_margin(config, final_flights, assigned_flights)`, `compute_rolling_15min_load(flights, target_min)`, `is_heavy(icao_code)`, `format_hhmm(minute)`.
 - AST Security Guard blocks: `getattr`, `setattr`, `eval`, `exec`, `open`, `random`, `os`, `sys`, `time`.
