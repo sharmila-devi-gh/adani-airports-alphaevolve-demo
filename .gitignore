@@ -22,7 +22,9 @@ domain/scenarios/*/*.json
 experiments/slot_optimizer/data/*.json
 experiments/stand_gate_optimizer/data/*.json
 artifacts/*.jsonl
+artifacts/*/*.jsonl
 artifacts/*.log
+artifacts/*/*.log
 
 # OS / Editor
 .DS_Store

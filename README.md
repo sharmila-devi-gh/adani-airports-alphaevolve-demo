@@ -69,7 +69,19 @@ python3 -m domain.scenario_generator
 python3 -m unittest discover -s tests -v
 ```
 
-### 4. Push to GitHub
+### 4. Phase 2 — Run Wave-1 Slot Feasibility Optimizer (Experiment #1)
+```bash
+# Offline dry-run (verifies EVOLVE-BLOCK markers, 3-tier AST/safety evaluator & Gen-0 baseline):
+python3 scripts/run_slot_evolution.py --dry-run
+
+# Live 5-program smoke test on sd-proj-382223:
+python3 scripts/run_slot_evolution.py --smoke
+
+# Full evolution run (60 programs, concurrency 4):
+python3 scripts/run_slot_evolution.py --max-programs 60 --concurrency 4
+```
+
+### 5. Push to GitHub
 ```bash
 git push -u origin main
 ```
