@@ -1,0 +1,76 @@
+{
+  "airport_code": "CSMIA",
+  "airport_name": "Chhatrapati Shivaji Maharaj International Airport (Mumbai)",
+  "role": "High-Density Constrained Crossing-Runway Hub",
+  "timezone": "Asia/Kolkata",
+  "runway": {
+    "runway_count": 1,
+    "declared_atm_per_hour": 46,
+    "declared_atm_per_15min": 12,
+    "min_separation_standard_min": 1,
+    "min_separation_heavy_behind_min": 2,
+    "curfew_windows_min": [
+      [90, 150]
+    ]
+  },
+  "terminal": {
+    "dom_pax_per_hour": 4400,
+    "int_pax_per_hour": 2800,
+    "remote_bus_transfer_penalty_min": 18,
+    "same_pier_walk_min": 5,
+    "adjacent_pier_walk_min": 11,
+    "cross_terminal_walk_min": 22
+  },
+  "turnaround_rules": {
+    "min_turn_by_icao_min": {
+      "B": 30,
+      "C": 40,
+      "E": 80,
+      "F": 95
+    },
+    "stand_buffer_standard_min": 15,
+    "stand_buffer_widebody_min": 20,
+    "swing_sector_changeover_min": 25,
+    "mars_lock_buffer_min": 12,
+    "tow_duration_min": 25
+  },
+  "airline_pier_preferences": {
+    "6E": ["T1_PIER", "T2_WEST"],
+    "AI": ["T2_WEST", "T2_EAST"],
+    "IX": ["T2_WEST"],
+    "QP": ["T1_PIER"],
+    "EK": ["T2_EAST"],
+    "SQ": ["T2_EAST"],
+    "LH": ["T2_EAST"],
+    "BA": ["T2_EAST"],
+    "GA": ["REMOTE_GA"]
+  },
+  "stands": [
+    {"stand_id": "V01", "gate_id": "T1-01", "pier": "T1_PIER", "is_contact": true, "sector": "DOM", "max_icao_code": "C", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+    {"stand_id": "V02", "gate_id": "T1-02", "pier": "T1_PIER", "is_contact": true, "sector": "DOM", "max_icao_code": "C", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+    {"stand_id": "V03", "gate_id": "T1-03", "pier": "T1_PIER", "is_contact": true, "sector": "DOM", "max_icao_code": "C", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+
+    {"stand_id": "V10",  "gate_id": "T2-41",  "pier": "T2_WEST", "is_contact": true, "sector": "SWING", "max_icao_code": "E", "mars_group": "CMARS_1", "mars_role": "WIDEBODY",   "mars_conflicts_with": ["V10A", "V10B"], "vip_capable": true},
+    {"stand_id": "V10A", "gate_id": "T2-41A", "pier": "T2_WEST", "is_contact": true, "sector": "DOM",   "max_icao_code": "C", "mars_group": "CMARS_1", "mars_role": "NARROWBODY", "mars_conflicts_with": ["V10"],          "vip_capable": false},
+    {"stand_id": "V10B", "gate_id": "T2-41B", "pier": "T2_WEST", "is_contact": true, "sector": "SWING", "max_icao_code": "C", "mars_group": "CMARS_1", "mars_role": "NARROWBODY", "mars_conflicts_with": ["V10"],          "vip_capable": false},
+
+    {"stand_id": "V14",  "gate_id": "T2-45",  "pier": "T2_EAST", "is_contact": true, "sector": "INT",   "max_icao_code": "F", "mars_group": "CMARS_2", "mars_role": "WIDEBODY",   "mars_conflicts_with": ["V14A", "V14B"], "vip_capable": true},
+    {"stand_id": "V14A", "gate_id": "T2-45A", "pier": "T2_EAST", "is_contact": true, "sector": "INT",   "max_icao_code": "C", "mars_group": "CMARS_2", "mars_role": "NARROWBODY", "mars_conflicts_with": ["V14"],          "vip_capable": false},
+    {"stand_id": "V14B", "gate_id": "T2-45B", "pier": "T2_EAST", "is_contact": true, "sector": "SWING", "max_icao_code": "C", "mars_group": "CMARS_2", "mars_role": "NARROWBODY", "mars_conflicts_with": ["V14"],          "vip_capable": false},
+
+    {"stand_id": "V16",  "gate_id": "T2-47",  "pier": "T2_EAST", "is_contact": true, "sector": "INT",   "max_icao_code": "E", "mars_group": "CMARS_3", "mars_role": "WIDEBODY",   "mars_conflicts_with": ["V16A", "V16B"], "vip_capable": true},
+    {"stand_id": "V16A", "gate_id": "T2-47A", "pier": "T2_EAST", "is_contact": true, "sector": "INT",   "max_icao_code": "C", "mars_group": "CMARS_3", "mars_role": "NARROWBODY", "mars_conflicts_with": ["V16"],          "vip_capable": false},
+    {"stand_id": "V16B", "gate_id": "T2-47B", "pier": "T2_EAST", "is_contact": true, "sector": "SWING", "max_icao_code": "C", "mars_group": "CMARS_3", "mars_role": "NARROWBODY", "mars_conflicts_with": ["V16"],          "vip_capable": false},
+
+    {"stand_id": "CR01", "gate_id": "CB01", "pier": "REMOTE_NORTH", "is_contact": false, "sector": "DOM",   "max_icao_code": "C", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+    {"stand_id": "CR02", "gate_id": "CB02", "pier": "REMOTE_NORTH", "is_contact": false, "sector": "DOM",   "max_icao_code": "C", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+    {"stand_id": "CR03", "gate_id": "CB03", "pier": "REMOTE_NORTH", "is_contact": false, "sector": "SWING", "max_icao_code": "C", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+    {"stand_id": "CR04", "gate_id": "CB04", "pier": "REMOTE_NORTH", "is_contact": false, "sector": "SWING", "max_icao_code": "C", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+    {"stand_id": "CR05", "gate_id": "CB05", "pier": "REMOTE_SOUTH", "is_contact": false, "sector": "SWING", "max_icao_code": "C", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+    {"stand_id": "CR06", "gate_id": "CB06", "pier": "REMOTE_SOUTH", "is_contact": false, "sector": "SWING", "max_icao_code": "E", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+    {"stand_id": "CR07", "gate_id": "CB07", "pier": "REMOTE_SOUTH", "is_contact": false, "sector": "SWING", "max_icao_code": "E", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+    {"stand_id": "CR08", "gate_id": "CB08", "pier": "REMOTE_SOUTH", "is_contact": false, "sector": "INT",   "max_icao_code": "F", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": false},
+    {"stand_id": "CR09", "gate_id": "CB09", "pier": "REMOTE_GA",    "is_contact": false, "sector": "SWING", "max_icao_code": "C", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": true},
+    {"stand_id": "CR10", "gate_id": "CB10", "pier": "REMOTE_GA",    "is_contact": false, "sector": "SWING", "max_icao_code": "B", "mars_group": null, "mars_role": "NONE", "mars_conflicts_with": [], "vip_capable": true}
+  ]
+}

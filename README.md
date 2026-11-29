@@ -63,8 +63,9 @@ Required APIs on `sd-proj-382223`:
 - `run.googleapis.com` (Cloud Run MCP solvers & demo UI)
 - `cloudbuild.googleapis.com` & `artifactregistry.googleapis.com` (container builds)
 
-### 3. Verify Local Phase 0 Scaffold (Offline — Zero Dependencies)
+### 3. Generate Local Synthetic Replay Scenarios & Verify Tests (Offline — Zero Dependencies)
 ```bash
+python3 -m domain.scenario_generator
 python3 -m unittest discover -s tests -v
 ```
 
