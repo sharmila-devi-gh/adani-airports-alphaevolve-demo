@@ -19,8 +19,6 @@ build/
 # Local client-side operational data & evolution outputs
 domain/scenarios/*.json
 domain/scenarios/*/*.json
-experiments/slot_optimizer/data/*.json
-experiments/stand_gate_optimizer/data/*.json
 artifacts/*.jsonl
 artifacts/*/*.jsonl
 artifacts/*.log

@@ -19,10 +19,9 @@ class Phase0ScaffoldTest(unittest.TestCase):
         expected_dirs = [
             "domain/configs",
             "domain/scenarios",
-            "experiments/slot_optimizer/data",
-            "experiments/stand_gate_optimizer/data",
-            "backend/mcp_solvers",
-            "backend/agents",
+            "experiments/slot_optimizer",
+            "experiments/stand_gate_optimizer",
+            "backend",
             "frontend",
             "scripts",
             "artifacts",
