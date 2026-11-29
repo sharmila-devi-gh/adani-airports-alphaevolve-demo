@@ -22,12 +22,13 @@ adani-airports-alphaevolve-demo/
 ├── backend/
 │   └── demo_service.py              # Lean artifact-aware runtime loader, live safety re-validator & benchmark service
 ├── frontend/
-│   └── app.py                       # Interactive 4-tab Streamlit + Plotly Aviio Gantt & AlphaEvolve Discovery Studio UI
+│   └── app.py                       # Interactive 5-tab Streamlit + Plotly Aviio Gantt, Pure LLM vs AE & Discovery Studio UI
 ├── scripts/
 │   ├── alphaevolve_client.py        # Zero-dependency Discovery Engine v1alpha REST client
 │   ├── verify_gcp_env.sh            # GCP auth, API enablement & AlphaEvolve session smoke check
 │   ├── run_slot_evolution.py        # Client-side AlphaEvolve controller for Experiment #1
-│   └── run_stand_evolution.py       # Client-side AlphaEvolve controller for Experiment #2
+│   ├── run_stand_evolution.py       # Client-side AlphaEvolve controller for Experiment #2
+│   └── run_pure_llm_baseline.py     # Mode B One-Shot Pure LLM Code & Direct Hero Schedule benchmark
 ├── artifacts/                       # Saved AlphaEvolve winners, learning curves, diffs & hero comparisons
 ├── tests/                           # Automated verification suite (unittest, zero external deps)
 ├── .env.example                     # Default GCP (`sd-proj-382223` / `asia-south1`) & AlphaEvolve settings
@@ -66,6 +67,10 @@ python3 scripts/run_slot_evolution.py --max-programs 20 --concurrency 4
 # Experiment #2 — Close-Behind Stand & Gate Optimizer (~4-6 min for 20 programs; Ctrl-C safe):
 python3 scripts/run_stand_evolution.py --dry-run
 python3 scripts/run_stand_evolution.py --max-programs 20 --concurrency 4
+
+# Optional: Capture live Pure LLM Baseline (Mode B One-Shot Code + Direct Hero Schedule Audit):
+python3 scripts/run_pure_llm_baseline.py --dry-run
+python3 scripts/run_pure_llm_baseline.py --experiment both --include-direct-hero
 ```
 
 ### 4. Launch the Interactive Demo UI Locally

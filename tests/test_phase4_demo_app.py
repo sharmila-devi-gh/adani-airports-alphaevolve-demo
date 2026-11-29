@@ -25,7 +25,14 @@ class DemoAppAndServiceTest(unittest.TestCase):
         self.assertTrue(app_path.is_file())
         tree = ast.parse(app_path.read_text(encoding="utf-8"))
         fn_names = {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
-        for expected in ("main", "_render_slot_tab", "_render_stand_tab", "_render_discovery_tab", "_render_portability_tab"):
+        for expected in (
+            "main",
+            "_render_slot_tab",
+            "_render_stand_tab",
+            "_render_pure_llm_vs_ae_tab",
+            "_render_discovery_tab",
+            "_render_portability_tab",
+        ):
             self.assertIn(expected, fn_names)
 
     def test_slot_comparison_hero_and_weather_override(self) -> None:
@@ -104,6 +111,62 @@ class DemoAppAndServiceTest(unittest.TestCase):
                 self.assertEqual(len(studio["lineage"]), 2)
                 self.assertEqual(studio["total_raw_scenario_bytes_egressed"], 0)
                 self.assertIn("+improved", studio["diff_patch"])
+
+    def test_pure_llm_baseline_helpers_and_comparison_loader(self) -> None:
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        import run_pure_llm_baseline as pllm
+
+        # Prompt builders & code extraction work cleanly offline
+        prompt_slot, seed_slot = pllm.build_oneshot_code_prompt("slot_optimizer")
+        self.assertIn("Wave-1 Slot Feasibility", prompt_slot)
+        extracted = pllm.extract_python_block("Here is code:\n```python\ndef solve_slot_scenario(config, scenario):\n    return None\n```\n")
+        spliced = pllm.splice_into_evolve_block(seed_slot, extracted)
+        self.assertIn("# EVOLVE-BLOCK-START\ndef solve_slot_scenario", spliced)
+        self.assertTrue(spliced.rstrip().endswith("# EVOLVE-BLOCK-END"))
+
+        # Dry-run checks pass cleanly
+        dry_stand = pllm.run_oneshot_code_experiment("stand_gate_optimizer", "sd-proj-382223", "us-central1", "gemini-2.5-flash", dry_run=True)
+        self.assertGreater(dry_stand["gen0_train_score"], 25.0)
+        dry_direct = pllm.run_direct_hero_schedule_probe("sd-proj-382223", "us-central1", "gemini-2.5-flash", dry_run=True)
+        self.assertGreater(dry_direct["prompt_bytes_egressed_if_live"], 2000)
+
+        # Comparison loader returns reality matrix + reads saved live Pure LLM artifacts
+        with tempfile.TemporaryDirectory() as tmp:
+            art_root = pathlib.Path(tmp)
+            p_dir = art_root / "pure_llm_baseline"
+            p_dir.mkdir(parents=True)
+            (p_dir / "stand_oneshot_result.json").write_text(
+                json.dumps(
+                    {
+                        "model": "gemini-2.5-flash",
+                        "llm_generation_ms": 6200.0,
+                        "splits": {
+                            "train": {"feasible": False, "primary_score": None, "insight": "[tier2_safety_violation] MARS lock breach"},
+                            "heldout": {"feasible": False, "primary_score": None, "insight": "[tier2_safety_violation] AOG overlap"},
+                            "hero": {"feasible": True, "primary_score": 52.1, "insight": "PASS"},
+                        },
+                        "generated_code": "def solve_stand_scenario(config, scenario): ...",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (p_dir / "stand_direct_llm_hero.json").write_text(
+                json.dumps(
+                    {
+                        "model": "gemini-2.5-flash",
+                        "latency_ms": 11400.0,
+                        "raw_schedule_bytes_egressed": 9850,
+                        "validation": {"is_valid": False, "hard_violation_count": 4, "violations": [{"gate": "mars_adjacency_lock", "entity_id": "FL_01", "message": "MARS breach"}]},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.object(demo_service, "ARTIFACTS_ROOT", art_root):
+                cmp_res = demo_service.load_pure_llm_comparison("stand_gate_optimizer")
+                self.assertEqual(len(cmp_res["runtime_reality_matrix"]), 5)
+                self.assertIn("4 hard violation(s) measured", cmp_res["runtime_reality_matrix"][0]["Pure LLM (Direct Schedule Prompting)"])
+                self.assertIn("DISQUALIFIED on train, heldout", cmp_res["runtime_reality_matrix"][0]["Pure LLM Mode B (One-Shot Code)"])
+                self.assertEqual(cmp_res["active_splits"]["hero"]["valid_count"], 1)
 
 
 if __name__ == "__main__":
