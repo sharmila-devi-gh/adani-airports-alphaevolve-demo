@@ -146,6 +146,8 @@ class Phase2SlotOptimizerTest(unittest.TestCase):
             max_programs=10, concurrency=2, model_spec=None, seed_eval=seed_eval
         )
         self.assertEqual(exp_cfg["run_settings"]["max_programs"], 11)
+        prob_text = (REPO_ROOT / "experiments" / "slot_optimizer" / "problem_description.md").read_text(encoding="utf-8")
+        self.assertLessEqual(len(prob_text), 4900, "problem_description.md must fit without truncation")
         payload_blob = json.dumps(init_prog)
         self.assertNotIn("SLOT_HERO_01", payload_blob)
         self.assertNotIn("SLOT_TRAIN_01", payload_blob)
