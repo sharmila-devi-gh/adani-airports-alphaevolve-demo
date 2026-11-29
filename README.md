@@ -77,8 +77,8 @@ python3 scripts/run_slot_evolution.py --dry-run
 # Live 5-program smoke test on sd-proj-382223:
 python3 scripts/run_slot_evolution.py --smoke
 
-# Full evolution run (60 programs, concurrency 4):
-python3 scripts/run_slot_evolution.py --max-programs 60 --concurrency 4
+# Full evolution run (20 programs, concurrency 4, ~4-6 min):
+python3 scripts/run_slot_evolution.py --max-programs 20 --concurrency 4
 ```
 
 ### 5. Push to GitHub

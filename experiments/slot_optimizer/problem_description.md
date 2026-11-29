@@ -25,6 +25,14 @@ The solver must produce a strictly feasible `SlotPlan` maximizing `slot_composit
 8. **Alternative Feasibility:** Every listed `SlotAlternative` must individually satisfy all hard constraints against `committed_slots` and include a non-empty `label` and `reason`.
 9. **Determinism & Latency:** Pure Python standard library only (no `random`, `time`, `os`, `sys`, or I/O); strictly deterministic; p95 solve time `< 500 ms` per scenario.
 
+## Exact Data Model & Immutable Helpers (Do NOT use `getattr` or guess field names)
+- Use the immutable helper `extract_capacity_limits(config, scenario)` (already imported in `solver.py`) to obtain exact caps as a dict:
+  `{"atm_60", "atm_15", "sep_standard_min", "sep_heavy_behind_min", "curfew_windows_min", "dom_pax_per_hour", "int_pax_per_hour", "mars_w", "ded_w", "ded_n", "stand_buffer_min"}`.
+- Exact `AirportConfig` fields: `config.runway` (`declared_atm_per_hour`, `declared_atm_per_15min`, `min_separation_standard_min`, `min_separation_heavy_behind_min`, `curfew_windows_min`), `config.terminal_capacity` (`dom_pax_per_hour`, `int_pax_per_hour`), `config.turnaround_rules` (`stand_buffer_standard_min`). (There is NO `config.terminals` attribute.)
+- Exact `SlotRequest` fields: `request_id`, `airline`, `flight_number`, `sector` (`"DOM"`/`"INT"`), `icao_code` (`"B"`/`"C"`/`"E"`/`"F"`), `pax_arr`, `pax_dep`, `requested_arr_min`, `requested_dep_min`, `min_turn_min`, `max_turn_min`, `max_acceptable_shift_min`, `priority_weight`, `is_vip`, `request_type`.
+- Exact immutable helpers already in `solver.py`: `committed_to_tuples(scenario)`, `extract_capacity_limits(config, scenario)`, `check_candidate_slot(config, scenario, active_flights, req, arr_min, dep_min)`, `compute_assigned_apron_margin(config, final_flights, assigned_flights)`, `compute_rolling_15min_load(flights, target_min)`, `is_heavy(icao_code)`, `format_hhmm(minute)`.
+- AST Security Guard: NEVER call `getattr`, `setattr`, `eval`, `exec`, `open`, or import `random`, `os`, `sys`, `time`.
+
 ## Algorithmic Exploration Ideas
 - **Fast Pre-Filtering via Precomputed Minute Arrays:** Calling `check_candidate_slot` hundreds of times per request is exact but slow (`~0.25 ms` per call). Precomputing lightweight per-minute occupancy arrays (runway movement counts, wake separation occupancy, terminal pax rolling sums, widebody/narrowbody apron counts) lets you screen thousands of `(arr, dep)` candidates in microseconds and call `check_candidate_slot` only to confirm feasible candidates!
 - **Priority & Scarcity Ordering:** Order requests by `priority_weight`, widebody/MARS scarcity (`E`/`F`), VIP status, and feasibility tightness (fewest feasible windows first) instead of FIFO.

@@ -7,7 +7,7 @@ the evolve block.
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from domain.schemas import (
     AirportConfig,
@@ -30,6 +30,25 @@ def committed_to_tuples(scenario: SlotScenario) -> List[FlightTuple]:
         (cs.slot_id, cs.sector, cs.icao_code, cs.arr_min, cs.dep_min, cs.pax_arr, cs.pax_dep)
         for cs in scenario.committed_slots
     ]
+
+
+def extract_capacity_limits(config: AirportConfig, scenario: SlotScenario) -> Dict[str, Any]:
+    """Return exact weather-adjusted runway, terminal pax, curfew, and apron/MARS limits."""
+    mars_w, ded_w, ded_n = _apron_envelope_limits(config)
+    wx = scenario.weather_capacity_factor
+    return {
+        "atm_60": max(1, int(config.runway.declared_atm_per_hour * wx)),
+        "atm_15": max(1, int(config.runway.declared_atm_per_15min * wx)),
+        "sep_standard_min": config.runway.min_separation_standard_min,
+        "sep_heavy_behind_min": config.runway.min_separation_heavy_behind_min,
+        "curfew_windows_min": config.runway.curfew_windows_min,
+        "dom_pax_per_hour": config.terminal_capacity.dom_pax_per_hour,
+        "int_pax_per_hour": config.terminal_capacity.int_pax_per_hour,
+        "mars_w": mars_w,
+        "ded_w": ded_w,
+        "ded_n": ded_n,
+        "stand_buffer_min": config.turnaround_rules.stand_buffer_standard_min,
+    }
 
 
 def check_candidate_slot(

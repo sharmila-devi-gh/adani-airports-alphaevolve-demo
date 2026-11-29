@@ -11,8 +11,8 @@ Usage:
   2. Live 5-program smoke test on sd-proj-382223:
        python3 scripts/run_slot_evolution.py --smoke
 
-  3. Full Wave-1 evolution run (50-80 programs):
-       python3 scripts/run_slot_evolution.py --max-programs 60 --concurrency 4
+  3. Full Wave-1 evolution run (20 programs, ~4-6 min):
+       python3 scripts/run_slot_evolution.py --max-programs 20 --concurrency 4
 """
 
 from __future__ import annotations
@@ -232,9 +232,9 @@ def main() -> int:
         default="",
         help="Optional model or weighted mixture (leave empty to use AlphaEvolve GA API default)",
     )
-    parser.add_argument("--max-programs", type=int, default=60, help="Candidate programs to evaluate")
+    parser.add_argument("--max-programs", type=int, default=20, help="Candidate programs to evaluate (default: 20)")
     parser.add_argument("--concurrency", type=int, default=4, help="Parallel generation concurrency")
-    parser.add_argument("--poll-interval", type=float, default=10.0, help="Seconds between acquirePrograms polls")
+    parser.add_argument("--poll-interval", type=float, default=5.0, help="Seconds between acquirePrograms polls")
     parser.add_argument("--smoke", action="store_true", help="Quick 5-program live smoke test")
     parser.add_argument("--dry-run", action="store_true", help="Offline baseline & payload check (zero GCP calls)")
     args = parser.parse_args()
@@ -356,85 +356,89 @@ def main() -> int:
     save_artifacts(best_code, seed_code, lineage, experiment_meta)
 
     # 3. Client-side evolutionary loop
-    print(f"\n[3/4] Running client-side evolutionary loop (target: {args.max_programs} programs)...")
-    while evaluated_count < args.max_programs:
-        desired = min(args.concurrency, args.max_programs - evaluated_count)
-        try:
-            programs = client.acquire_programs(experiment_name, desired_programs_count=desired)
-        except AlphaEvolveAPIError as exc:
-            if "FAILED_PRECONDITION" in str(exc):
-                exp_state = client.get_experiment(experiment_name).get("state")
-                print(f"  Experiment state={exp_state}; attempting auto-resume...")
-                if exp_state == "PAUSED":
-                    client.resume_experiment(experiment_name)
-                    continue
-                if exp_state in ("COMPLETED", "FAILED"):
+    print(f"\n[3/4] Running client-side evolutionary loop (target: {args.max_programs} programs; Ctrl-C stops cleanly)...")
+    try:
+        while evaluated_count < args.max_programs:
+            desired = min(args.concurrency, args.max_programs - evaluated_count)
+            try:
+                programs = client.acquire_programs(experiment_name, desired_programs_count=desired)
+            except AlphaEvolveAPIError as exc:
+                if "FAILED_PRECONDITION" in str(exc):
+                    exp_state = client.get_experiment(experiment_name).get("state")
+                    print(f"  Experiment state={exp_state}; attempting auto-resume...")
+                    if exp_state == "PAUSED":
+                        client.resume_experiment(experiment_name)
+                        continue
+                    if exp_state in ("COMPLETED", "FAILED"):
+                        break
+                raise
+
+            if not programs:
+                empty_polls += 1
+                exp_obj = client.get_experiment(experiment_name)
+                exp_state = exp_obj.get("state")
+                print(f"  [poll {empty_polls}] Waiting for candidates (state={exp_state})...")
+                if exp_state in ("COMPLETED", "FAILED") or empty_polls >= max_empty_polls:
                     break
-            raise
+                time.sleep(args.poll_interval)
+                continue
 
-        if not programs:
-            empty_polls += 1
-            exp_obj = client.get_experiment(experiment_name)
-            exp_state = exp_obj.get("state")
-            print(f"  [poll {empty_polls}] Waiting for candidates (state={exp_state})...")
-            if exp_state in ("COMPLETED", "FAILED") or empty_polls >= max_empty_polls:
-                break
-            time.sleep(args.poll_interval)
-            continue
+            empty_polls = 0
+            submissions: List[Dict[str, Any]] = []
+            for prog in programs:
+                evaluated_count += 1
+                prog_name = prog["name"]
+                short_id = prog_name.rsplit("/", 1)[-1]
+                lock_token = prog.get("lockToken") or prog.get("lock_token") or ""
+                files_list = prog.get("content", {}).get("files", [])
+                files_map = {f["path"]: f["content"] for f in files_list if "path" in f and "content" in f}
+                cand_code = files_map.get("solver.py", "")
+                code_bytes = sum(len(v.encode("utf-8")) for v in files_map.values())
 
-        empty_polls = 0
-        submissions: List[Dict[str, Any]] = []
-        for prog in programs:
-            evaluated_count += 1
-            prog_name = prog["name"]
-            short_id = prog_name.rsplit("/", 1)[-1]
-            lock_token = prog.get("lockToken") or prog.get("lock_token") or ""
-            files_list = prog.get("content", {}).get("files", [])
-            files_map = {f["path"]: f["content"] for f in files_list if "path" in f and "content" in f}
-            cand_code = files_map.get("solver.py", "")
-            code_bytes = sum(len(v.encode("utf-8")) for v in files_map.values())
+                t_eval = time.perf_counter()
+                eval_res = evaluator.evaluate_candidate_files_isolated(files_map, split="train")
+                eval_ms = (time.perf_counter() - t_eval) * 1000.0
+                cand_score = extract_primary_score(eval_res)
 
-            t_eval = time.perf_counter()
-            eval_res = evaluator.evaluate_candidate_files_isolated(files_map, split="train")
-            eval_ms = (time.perf_counter() - t_eval) * 1000.0
-            cand_score = extract_primary_score(eval_res)
+                is_new_best = cand_score is not None and cand_score > best_score
+                if is_new_best and cand_code:
+                    best_score = cand_score
+                    best_code = cand_code
+                    best_program_name = prog_name
 
-            is_new_best = cand_score is not None and cand_score > best_score
-            if is_new_best and cand_code:
-                best_score = cand_score
-                best_code = cand_code
-                best_program_name = prog_name
+                tag = (
+                    f"NEW BEST {cand_score:.2f} (+{cand_score - seed_train_score:.2f})"
+                    if is_new_best
+                    else (f"FEASIBLE {cand_score:.2f}" if cand_score is not None else "DISQUALIFIED (score=None)")
+                )
+                print(f"  [{evaluated_count:02d}/{args.max_programs}] {short_id}: {tag} [{eval_ms:.0f}ms]")
+                if cand_score is None:
+                    print(f"      -> Feedback: {extract_first_insight(eval_res)[:160]}")
 
-            tag = (
-                f"NEW BEST {cand_score:.2f} (+{cand_score - seed_train_score:.2f})"
-                if is_new_best
-                else (f"FEASIBLE {cand_score:.2f}" if cand_score is not None else "DISQUALIFIED (score=None)")
-            )
-            print(f"  [{evaluated_count:02d}/{args.max_programs}] {short_id}: {tag} [{eval_ms:.0f}ms]")
-            if cand_score is None:
-                print(f"      -> Feedback: {extract_first_insight(eval_res)[:160]}")
+                write_privacy_audit_row(audit_path, prog_name, evaluated_count, code_bytes, eval_res, eval_ms)
+                lineage.append(
+                    {
+                        "step": evaluated_count,
+                        "program_name": prog_name,
+                        "parent_programs": prog.get("parentPrograms", prog.get("parent_programs", [])),
+                        "feasible": cand_score is not None,
+                        "primary_score": cand_score,
+                        "best_so_far": best_score,
+                        "scores": extract_all_scores(eval_res),
+                        "insight": extract_first_insight(eval_res),
+                    }
+                )
+                submissions.append({"program": prog_name, "lock_token": lock_token, "evaluation": eval_res})
 
-            write_privacy_audit_row(audit_path, prog_name, evaluated_count, code_bytes, eval_res, eval_ms)
-            lineage.append(
-                {
-                    "step": evaluated_count,
-                    "program_name": prog_name,
-                    "parent_programs": prog.get("parentPrograms", prog.get("parent_programs", [])),
-                    "feasible": cand_score is not None,
-                    "primary_score": cand_score,
-                    "best_so_far": best_score,
-                    "scores": extract_all_scores(eval_res),
-                    "insight": extract_first_insight(eval_res),
-                }
-            )
-            submissions.append({"program": prog_name, "lock_token": lock_token, "evaluation": eval_res})
-
-        for sub in submissions:
-            client.submit_program_evaluations(experiment_name, [sub])
-        experiment_meta["best_program_name"] = best_program_name
-        experiment_meta["best_train_score"] = best_score
-        experiment_meta["evaluated_count"] = evaluated_count
-        save_artifacts(best_code, seed_code, lineage, experiment_meta)
+            for sub in submissions:
+                client.submit_program_evaluations(experiment_name, [sub])
+            experiment_meta["best_program_name"] = best_program_name
+            experiment_meta["best_train_score"] = best_score
+            experiment_meta["evaluated_count"] = evaluated_count
+            save_artifacts(best_code, seed_code, lineage, experiment_meta)
+    except KeyboardInterrupt:
+        print(f"\n  [INTERRUPTED] Stopping cleanly after {evaluated_count} programs; auditing best-so-far...")
+        experiment_meta["stopped_early"] = True
 
     # 4. Final Held-out & Hero Verification
     print("\n[4/4] Auditing winning evolved Slot solver on unseen held-out & hero scenarios...")
