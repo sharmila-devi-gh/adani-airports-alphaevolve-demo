@@ -125,16 +125,13 @@ def _render_sidebar() -> str:
 
 def _render_slot_tab() -> None:
     scenarios = demo_service.list_slot_scenarios()
-    sc_options = {
-        f"{s.scenario_id} [{s.airport_code} · {s.split.upper()}] — {s.title}": s.scenario_id
-        for s in scenarios
-    }
+    base_sc = next((s for s in scenarios if s.scenario_id == "SLOT_HERO_01"), scenarios[0])
+    selected_id = base_sc.scenario_id
 
     c_sel, c_wx = st.columns([3, 1.5])
     with c_sel:
-        selected_label = st.selectbox("Select Wave-1 Slot Coordination Scenario", list(sc_options.keys()))
-    selected_id = sc_options[selected_label]
-    base_sc = next(s for s in scenarios if s.scenario_id == selected_id)
+        st.markdown(f"### Scenario: {base_sc.title}")
+        st.caption(f"{base_sc.scenario_id} · {base_sc.airport_code} · {len(base_sc.committed_slots)} committed slots + {len(base_sc.incoming_requests)} incoming requests")
     with c_wx:
         wx_factor = st.slider(
             "Weather Runway Capacity Factor",
@@ -150,7 +147,6 @@ def _render_slot_tab() -> None:
     ev = res["evolved"]
     lim = res["limits"]
 
-    st.markdown(_provenance_pill(res["provenance"]), unsafe_allow_html=True)
     st.caption(
         f"**{res['airport_name']}** | Declared Caps: `{lim['atm_60']} ATM/hr`, `{lim['atm_15']} ATM/15m`, "
         f"`{lim['dom_pax_per_hour']} Dom pax/hr`, `{lim['int_pax_per_hour']} Int pax/hr`, "
@@ -441,20 +437,20 @@ def _render_stand_tab() -> None:
         st.session_state.released_state = "L1_ADVISORY"
 
     scenarios = demo_service.list_stand_scenarios()
-    sc_options = {
-        f"{s.scenario_id} [{s.airport_code} · {s.split.upper()}] — {s.title}": s.scenario_id
-        for s in scenarios
-    }
-    selected_label = st.selectbox("Select Stand & Gate Disruption Scenario", list(sc_options.keys()))
-    selected_id = sc_options[selected_label]
+    hero_sc = next((s for s in scenarios if s.scenario_id == "STAND_HERO_01"), scenarios[0])
+    selected_id = hero_sc.scenario_id
+
+    st.markdown(f"### Disruption Scenario: {hero_sc.title}")
+    st.caption(
+        f"{hero_sc.scenario_id} · {hero_sc.airport_code} · {len(hero_sc.flights)} flights across 22 stands · "
+        "Solved live on the fly by the evolved Python solver."
+    )
 
     res = demo_service.run_stand_comparison(selected_id)
     sc = res["scenario"]
     disrupted = res["disrupted_baseline"]
     gen0 = res["gen0"]
     evolved = res["evolved"]
-
-    st.markdown(_provenance_pill(res["provenance"]), unsafe_allow_html=True)
 
     # Upstream disruption signal strip
     if sc.get("events"):
@@ -701,15 +697,18 @@ def _render_pure_llm_vs_ae_tab(exp_key: str) -> None:
     demo_name = "Stand & Gate Allocation" if exp_key == "stand_gate_optimizer" else "Slot Feasibility"
     st.subheader(f"Pure LLM vs. Google Cloud AlphaEvolve — {demo_name}")
 
-    # Explicit executive contrast banner
+    cmp_data = _cached_pure_llm_cmp(exp_key)
+    st.markdown(_provenance_pill(cmp_data["provenance"]), unsafe_allow_html=True)
+
+    # Explicit executive contrast banner (Pure LLM vs. AlphaEvolve)
     col_llm, col_ae = st.columns(2)
     with col_llm:
         st.error(
-            "**Pure LLM (Direct Prompting & Unguided One-Shot)**\n\n"
+            "**Pure LLM (Direct Schedule Prompting)**\n\n"
             "- **Hard Safety:** Pure LLM typically breaks **1–6+ hard ramp/MARS/buffer rules**.\n"
             "- **Latency:** Takes **5–25 seconds** per schedule event.\n"
-            "- **Reliability:** **Non-deterministic** across runs; Mode B one-shot code without verifier feedback frequently fails safety/edge-case gates.\n"
-            "- **Privacy & Cost:** Direct prompting requires **sending live flight schedules to an LLM on every event**."
+            "- **Reliability:** **Non-deterministic** across repeated runs.\n"
+            "- **Privacy & Cost:** Requires **sending live flight schedules to an LLM on every event** with recurring token cost."
         )
     with col_ae:
         st.success(
@@ -719,103 +718,6 @@ def _render_pure_llm_vs_ae_tab(exp_key: str) -> None:
             "- **Reliability:** **100% deterministic**, auditable Python evolved against our 3-tier verifiers.\n"
             "- **Privacy & Cost:** **0 runtime LLM tokens** and **0 raw data egress**."
         )
-
-    cmp_data = _cached_pure_llm_cmp(exp_key)
-    st.markdown(_provenance_pill(cmp_data["provenance"]), unsafe_allow_html=True)
-
-    # Side-by-side operational comparison matrix
-    st.markdown("### Side-by-Side Operational Reality Matrix")
-    st.dataframe(pd.DataFrame(cmp_data["runtime_reality_matrix"]), use_container_width=True, hide_index=True)
-
-    # Mode B: Gen-0 vs One-Shot Pure LLM Code vs AlphaEvolve across Train / Heldout / Hero
-    st.markdown("### Mode B Benchmark: Gen-0 Seed vs. Pure LLM One-Shot Code vs. AlphaEvolve")
-    g0_sp = cmp_data["gen0_splits"]
-    ev_sp = cmp_data["active_splits"]
-    os_data = cmp_data["oneshot_llm"]
-
-    chart_rows: List[Dict[str, Any]] = []
-    for split_key, split_lbl in (("train", "Train (14 sc)"), ("heldout", "Unseen Held-Out (5 sc)"), ("hero", "Hero Scenario (1 sc)")):
-        chart_rows.append({"Split": split_lbl, "Approach": "Gen-0 Baseline", "Score": g0_sp[split_key]["primary_score"]})
-        if os_data is not None:
-            s_info = os_data["splits"][split_key]
-            chart_rows.append(
-                {
-                    "Split": split_lbl,
-                    "Approach": f"Pure LLM One-Shot ({os_data['model']})",
-                    "Score": s_info["primary_score"] if s_info["feasible"] and s_info["primary_score"] is not None else 0.0,
-                }
-            )
-        chart_rows.append({"Split": split_lbl, "Approach": "AlphaEvolve Winner", "Score": ev_sp[split_key]["primary_score"]})
-
-    color_map = {
-        "Gen-0 Baseline": "#94a3b8",
-        "AlphaEvolve Winner": "#10b981",
-    }
-    if os_data is not None:
-        color_map[f"Pure LLM One-Shot ({os_data['model']})"] = "#f59e0b"
-
-    fig_cmp = px.bar(
-        pd.DataFrame(chart_rows),
-        x="Split",
-        y="Score",
-        color="Approach",
-        barmode="group",
-        color_discrete_map=color_map,
-        title="3-Tier Verifier Composite Score Across Splits (Disqualified Candidates Score 0)",
-        range_y=[0, 100],
-    )
-    fig_cmp.update_layout(height=340, margin=dict(l=20, r=20, t=45, b=30), legend=dict(orientation="h", y=1.08))
-    st.plotly_chart(fig_cmp, use_container_width=True)
-
-    # Mode B Live Audit Details or Copy-Paste Run Command
-    if os_data is None:
-        short_flag = "stand" if exp_key == "stand_gate_optimizer" else "slot"
-        extra_flag = " --include-direct-hero" if exp_key == "stand_gate_optimizer" else ""
-        st.info(
-            "No live Mode B Pure LLM baseline captured yet in `artifacts/pure_llm_baseline/`. "
-            "Run this command on your Cloudtop (`sd-proj-382223`) and click **Reload Evolved Artifacts**:"
-        )
-        st.code(
-            f"python3 scripts/run_pure_llm_baseline.py --experiment {short_flag}{extra_flag}",
-            language="bash",
-        )
-    else:
-        st.markdown(f"#### Mode B Live Verifier Audit (`{os_data['model']}`, generated in `{os_data['llm_generation_ms']:.0f} ms`, 0 retries)")
-        c1, c2, c3 = st.columns(3)
-        for col, sp_key, sp_lbl in ((c1, "train", "Train (14 sc)"), (c2, "heldout", "Unseen Held-Out (5 sc)"), (c3, "hero", "Hero (1 sc)")):
-            s_info = os_data["splits"][sp_key]
-            ae_sc = ev_sp[sp_key]["primary_score"]
-            if s_info["feasible"] and s_info["primary_score"] is not None:
-                col.metric(
-                    f"One-Shot LLM — {sp_lbl}",
-                    f"{s_info['primary_score']:.2f} / 100",
-                    f"{s_info['primary_score'] - ae_sc:+.2f} vs AlphaEvolve",
-                )
-            else:
-                col.metric(f"One-Shot LLM — {sp_lbl}", "DISQUALIFIED", "Blocked by 3-tier verifier", delta_color="inverse")
-                col.caption(s_info["insight"])
-
-        with st.expander("Inspect One-Shot Pure LLM Generated Python Code"):
-            st.code(os_data.get("generated_code", ""), language="python")
-
-    # Direct Hero Schedule Probe Audit (for Stand & Gate when run)
-    direct_hero = cmp_data["direct_llm_hero"] if exp_key == "stand_gate_optimizer" else None
-    if direct_hero is not None:
-        val = direct_hero["validation"]
-        st.markdown(f"#### Live Direct LLM-in-the-Loop Audit on `STAND_HERO_01` (`{direct_hero['model']}`)")
-        d1, d2, d3, d4 = st.columns(4)
-        d1.metric(
-            "Hard Ramp Safety Violations",
-            f"{val['hard_violation_count']} violations",
-            "8/8 PASS" if val["is_valid"] else "FAILED SAFETY GATE",
-            delta_color="normal" if val["is_valid"] else "inverse",
-        )
-        d2.metric("LLM Runtime Latency", f"{direct_hero['latency_ms']:.0f} ms", f"vs AlphaEvolve {ev_sp['hero']['p95_latency_ms']:.1f} ms")
-        d3.metric("Live Schedule Egress", f"{direct_hero['raw_schedule_bytes_egressed']:,} bytes", "vs AlphaEvolve 0 bytes")
-        d4.metric("Determinism", "Non-deterministic", "vs AlphaEvolve 100% deterministic")
-        if val["violations"]:
-            with st.expander(f"Inspect {len(val['violations'])} Hard Safety Violation(s) Caught on Direct LLM Output", expanded=True):
-                st.dataframe(pd.DataFrame(val["violations"]), use_container_width=True, hide_index=True)
 
     st.divider()
     _render_verifiers_panel(exp_key)

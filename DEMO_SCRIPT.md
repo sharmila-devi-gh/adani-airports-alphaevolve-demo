@@ -72,16 +72,14 @@ In the left sidebar, confirm **`Demo 1 — Stand & Gate Allocation (Primary)`** 
 
 ---
 
-### Step 3 — Tab 2: Pure LLM vs. AlphaEvolve `(3:30 – 5:30)` *(Main Punchline!)*
+### Step 3 — Tab 2: Pure LLM vs. AlphaEvolve `(3:30 – 5:00)` *(Main Punchline!)*
 - **Click:** **`2. Pure LLM vs. AlphaEvolve & Verifiers`**
-- **Point to the Red vs. Green Executive Contrast Banner & Operational Reality Matrix:**
+- **Point to the Red vs. Green Executive Contrast Banner:**
   - **Say:**
-    > *"Now to the most important question: **Why not just prompt Gemini directly?** Look at the side-by-side comparison:*
+    > *"Now to the most important question: **Why not just prompt Gemini directly?** Look at the side-by-side contrast:*
     >
     > - ***Pure LLM (Direct Prompting):** Typically breaks **1–6+ hard ramp/MARS/buffer rules** across 33 flights, takes **5–25 seconds** per trigger, is **non-deterministic** (different answer every run), and requires **sending sensitive live flight schedules to an LLM on every event**.*
-    > - ***Pure LLM Mode B (One-Shot Code):** Even if you ask an LLM once to write Python code without a verifier loop, it regularly gets **DISQUALIFIED** on unseen edge cases (like MARS locks or AOG blocks) or produces weak scores.*
     > - ***Google Cloud AlphaEvolve:** Runs Gemini **offline** in a closed feedback loop against strict automated verifiers to discover a better Python algorithm. In production, you run pure deterministic Python: **0 hard violations (8/8 PASS)** in **`< 15 ms`**, **0 runtime LLM tokens**, and **0 raw data egress**."*
-- **Point to the Mode B Bar Chart (`Gen-0` vs. `Pure LLM One-Shot` vs. `AlphaEvolve Winner`)** and *(if run)* expand the **Direct LLM Hard Safety Violations** table showing real violations caught by the verifier.
 
 ---
 
