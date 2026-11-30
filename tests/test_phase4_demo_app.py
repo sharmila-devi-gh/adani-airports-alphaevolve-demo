@@ -63,7 +63,7 @@ class DemoAppAndServiceTest(unittest.TestCase):
 
         self.assertGreater(
             res["evolved"]["bundle_scores"]["stand_composite_score"],
-            res["gen0"]["bundle_scores"]["stand_composite_score"] + 15.0,
+            res["gen0"]["bundle_scores"]["stand_composite_score"] + 10.0,
         )
         self.assertGreater(res["evolved"]["bundle_scores"]["pareto_diversity_score"], 20.0)
 

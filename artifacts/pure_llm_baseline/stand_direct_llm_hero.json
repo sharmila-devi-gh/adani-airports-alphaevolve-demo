@@ -1,0 +1,74 @@
+{
+  "mode": "direct_llm_schedule_solver",
+  "scenario_id": "STAND_HERO_01",
+  "model": "gemini-3.8-flash",
+  "project_id": "sd-proj-382223",
+  "location": "global",
+  "timestamp_utc": "2026-11-30T19:51:05.319599+00:00",
+  "latency_ms": 4433.5,
+  "raw_schedule_bytes_egressed": 10421,
+  "usage_metadata": {
+    "promptTokenCount": 4638,
+    "candidatesTokenCount": 812,
+    "totalTokenCount": 5450,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 4638
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 812
+      }
+    ]
+  },
+  "parse_error": null,
+  "validation": {
+    "is_valid": false,
+    "hard_violation_count": 3,
+    "violations": [
+      {
+        "gate": "stand_overlap_and_buffers",
+        "entity_id": "FL_018",
+        "message": "Stand R01 conflict/buffer breach (-1m < 15m): FL_003[06:46-07:46] vs FL_018[07:45-08:41]"
+      },
+      {
+        "gate": "stand_overlap_and_buffers",
+        "entity_id": "FL_012",
+        "message": "Stand R02 conflict/buffer breach (-12m < 20m): FL_020[07:11-08:13] vs FL_012[08:01-09:03]"
+      },
+      {
+        "gate": "mars_adjacency_lock",
+        "entity_id": "FL_010",
+        "message": "MARS lock breach between S12 (AI_612 06:45-08:15) and S12B (FL_010 07:44-08:38)"
+      }
+    ],
+    "gate_summary": {
+      "completeness_and_ids": true,
+      "locked_flight_freeze": true,
+      "blocked_stand_respect": true,
+      "icao_wingspan_fit": true,
+      "sector_segregation": true,
+      "stand_overlap_and_buffers": false,
+      "mars_adjacency_lock": false,
+      "tow_validity": true
+    }
+  },
+  "kpis": {
+    "balanced_score": 73.75,
+    "contact_stand_share_pct": 67.09,
+    "stability_score": 82.86,
+    "tow_and_buffer_score": 79.63,
+    "connect_and_vip_score": 65.0,
+    "contact_flights": 23.0,
+    "remote_flights": 10.0,
+    "swap_count": 4.0,
+    "late_swap_count": 2.0,
+    "tow_count": 0.0,
+    "mean_slack_min": 18.89,
+    "missed_connects": 0.0
+  }
+}

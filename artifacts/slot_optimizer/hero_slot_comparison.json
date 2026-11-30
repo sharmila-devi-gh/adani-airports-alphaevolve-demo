@@ -1,0 +1,266 @@
+{
+  "scenario_id": "SLOT_HERO_01",
+  "airport_code": "NMIA",
+  "title": "NMIA 06:00-09:00 Peak Bank + Ad-Hoc Widebody & GA Surge",
+  "baseline": {
+    "policy_name": "gen0_fifo_coarse_bump",
+    "latency_ms": 4.55,
+    "metrics": {
+      "slot_composite_score": 0.0,
+      "weighted_acceptance_rate": 0.0,
+      "mean_displacement_min": 45.0,
+      "apron_mars_headroom_score": 0.0,
+      "alternative_diversity_score": 0.0
+    },
+    "plan": {
+      "scenario_id": "SLOT_HERO_01",
+      "policy_name": "gen0_fifo_coarse_bump",
+      "decisions": [
+        {
+          "request_id": "REQ_H01",
+          "status": "REJECTED",
+          "assigned_arr_min": null,
+          "assigned_dep_min": null,
+          "binding_constraints": [
+            "apron_mars_envelope",
+            "wake_turbulence_separation"
+          ],
+          "alternatives": [],
+          "reason": "No feasible coarse +15m slot found; blocked by apron_mars_envelope, wake_turbulence_separation."
+        },
+        {
+          "request_id": "REQ_H02",
+          "status": "REJECTED",
+          "assigned_arr_min": null,
+          "assigned_dep_min": null,
+          "binding_constraints": [
+            "apron_mars_envelope"
+          ],
+          "alternatives": [],
+          "reason": "No feasible coarse +15m slot found; blocked by apron_mars_envelope."
+        },
+        {
+          "request_id": "REQ_H03",
+          "status": "REJECTED",
+          "assigned_arr_min": null,
+          "assigned_dep_min": null,
+          "binding_constraints": [
+            "apron_mars_envelope"
+          ],
+          "alternatives": [],
+          "reason": "No feasible coarse +15m slot found; blocked by apron_mars_envelope."
+        },
+        {
+          "request_id": "REQ_H04",
+          "status": "REJECTED",
+          "assigned_arr_min": null,
+          "assigned_dep_min": null,
+          "binding_constraints": [
+            "apron_mars_envelope",
+            "wake_turbulence_separation"
+          ],
+          "alternatives": [],
+          "reason": "No feasible coarse +15m slot found; blocked by apron_mars_envelope, wake_turbulence_separation."
+        },
+        {
+          "request_id": "REQ_H05",
+          "status": "REJECTED",
+          "assigned_arr_min": null,
+          "assigned_dep_min": null,
+          "binding_constraints": [
+            "apron_mars_envelope"
+          ],
+          "alternatives": [],
+          "reason": "No feasible coarse +15m slot found; blocked by apron_mars_envelope."
+        },
+        {
+          "request_id": "REQ_H06",
+          "status": "REJECTED",
+          "assigned_arr_min": null,
+          "assigned_dep_min": null,
+          "binding_constraints": [
+            "apron_mars_envelope",
+            "wake_turbulence_separation"
+          ],
+          "alternatives": [],
+          "reason": "No feasible coarse +15m slot found; blocked by apron_mars_envelope, wake_turbulence_separation."
+        }
+      ]
+    }
+  },
+  "evolved": {
+    "policy_name": "tensor_1d_screen_priority_pareto",
+    "latency_ms": 20.79,
+    "metrics": {
+      "slot_composite_score": 39.687,
+      "weighted_acceptance_rate": 43.013,
+      "mean_displacement_min": 28.0,
+      "apron_mars_headroom_score": 41.31,
+      "alternative_diversity_score": 66.667
+    },
+    "plan": {
+      "scenario_id": "SLOT_HERO_01",
+      "policy_name": "tensor_1d_screen_priority_pareto",
+      "decisions": [
+        {
+          "request_id": "REQ_H01",
+          "status": "REJECTED",
+          "assigned_arr_min": null,
+          "assigned_dep_min": null,
+          "binding_constraints": [
+            "apron_mars_capacity",
+            "wake_turbulence_separation"
+          ],
+          "alternatives": [],
+          "reason": "No jointly feasible slot within +/-45m; blocked by apron_mars_capacity, wake_turbulence_separation."
+        },
+        {
+          "request_id": "REQ_H02",
+          "status": "REJECTED",
+          "assigned_arr_min": null,
+          "assigned_dep_min": null,
+          "binding_constraints": [
+            "apron_mars_capacity"
+          ],
+          "alternatives": [],
+          "reason": "No jointly feasible slot within +/-45m; blocked by apron_mars_capacity."
+        },
+        {
+          "request_id": "REQ_H03",
+          "status": "SHIFTED",
+          "assigned_arr_min": 357,
+          "assigned_dep_min": 404,
+          "binding_constraints": [
+            "apron_mars_capacity"
+          ],
+          "alternatives": [
+            {
+              "arr_min": 358,
+              "dep_min": 405,
+              "displacement_min": 20,
+              "label": "Closest Time",
+              "reason": "Minimal displacement (-20m arr / -20m dep to 05:58/06:45) clearing apron_mars_capacity."
+            },
+            {
+              "arr_min": 341,
+              "dep_min": 385,
+              "displacement_min": 40,
+              "label": "Zero Apron Contention",
+              "reason": "Maximizes widebody/MARS and stand buffer (74% headroom) at 05:41/06:25 while avoiding apron_mars_capacity."
+            },
+            {
+              "arr_min": 349,
+              "dep_min": 398,
+              "displacement_min": 29,
+              "label": "Peak-Smoothed",
+              "reason": "Shifts into off-peak runway shoulder (15m rolling load=4) at 05:49/06:38 to de-peak apron_mars_capacity."
+            }
+          ],
+          "reason": "Requested slot blocked by apron_mars_capacity; re-timed (-21m arr / -21m dep) to 05:57/06:44 with 55% apron headroom."
+        },
+        {
+          "request_id": "REQ_H04",
+          "status": "SHIFTED",
+          "assigned_arr_min": 361,
+          "assigned_dep_min": 405,
+          "binding_constraints": [
+            "apron_mars_capacity",
+            "wake_turbulence_separation"
+          ],
+          "alternatives": [
+            {
+              "arr_min": 361,
+              "dep_min": 405,
+              "displacement_min": 30,
+              "label": "Closest Time",
+              "reason": "Minimal displacement (-29m arr / -30m dep to 06:01/06:45) clearing apron_mars_capacity, wake_turbulence_separation."
+            },
+            {
+              "arr_min": 347,
+              "dep_min": 391,
+              "displacement_min": 44,
+              "label": "Zero Apron Contention",
+              "reason": "Maximizes widebody/MARS and stand buffer (65% headroom) at 05:47/06:31 while avoiding apron_mars_capacity, wake_turbulence_separation."
+            },
+            {
+              "arr_min": 354,
+              "dep_min": 398,
+              "displacement_min": 37,
+              "label": "Peak-Smoothed",
+              "reason": "Shifts into off-peak runway shoulder (15m rolling load=4) at 05:54/06:38 to de-peak apron_mars_capacity, wake_turbulence_separation."
+            }
+          ],
+          "reason": "Requested slot blocked by apron_mars_capacity, wake_turbulence_separation; re-timed (-29m arr / -30m dep) to 06:01/06:45 with 57% apron headroom."
+        },
+        {
+          "request_id": "REQ_H05",
+          "status": "REJECTED",
+          "assigned_arr_min": null,
+          "assigned_dep_min": null,
+          "binding_constraints": [
+            "apron_mars_capacity",
+            "terminal_pax_capacity"
+          ],
+          "alternatives": [
+            {
+              "arr_min": 361,
+              "dep_min": 405,
+              "displacement_min": 23,
+              "label": "Closest Time",
+              "reason": "Minimal displacement (-21m arr / -23m dep to 06:01/06:45) clearing apron_mars_capacity, terminal_pax_capacity."
+            },
+            {
+              "arr_min": 344,
+              "dep_min": 388,
+              "displacement_min": 40,
+              "label": "Zero Apron Contention",
+              "reason": "Maximizes widebody/MARS and stand buffer (71% headroom) at 05:44/06:28 while avoiding apron_mars_capacity, terminal_pax_capacity."
+            },
+            {
+              "arr_min": 349,
+              "dep_min": 398,
+              "displacement_min": 33,
+              "label": "Peak-Smoothed",
+              "reason": "Shifts into off-peak runway shoulder (15m rolling load=4) at 05:49/06:38 to de-peak apron_mars_capacity, terminal_pax_capacity."
+            }
+          ],
+          "reason": "No jointly feasible slot within +/-40m; blocked by apron_mars_capacity, terminal_pax_capacity."
+        },
+        {
+          "request_id": "REQ_H06",
+          "status": "SHIFTED",
+          "assigned_arr_min": 428,
+          "assigned_dep_min": 470,
+          "binding_constraints": [
+            "apron_mars_capacity",
+            "wake_turbulence_separation"
+          ],
+          "alternatives": [
+            {
+              "arr_min": 428,
+              "dep_min": 470,
+              "displacement_min": 33,
+              "label": "Closest Time",
+              "reason": "Minimal displacement (+33m arr / +25m dep to 07:08/07:50) clearing apron_mars_capacity, wake_turbulence_separation."
+            },
+            {
+              "arr_min": 350,
+              "dep_min": 403,
+              "displacement_min": 45,
+              "label": "Zero Apron Contention",
+              "reason": "Maximizes widebody/MARS and stand buffer (60% headroom) at 05:50/06:43 while avoiding apron_mars_capacity, wake_turbulence_separation."
+            },
+            {
+              "arr_min": 434,
+              "dep_min": 488,
+              "displacement_min": 43,
+              "label": "Peak-Smoothed",
+              "reason": "Shifts into off-peak runway shoulder (15m rolling load=8) at 07:14/08:08 to de-peak apron_mars_capacity, wake_turbulence_separation."
+            }
+          ],
+          "reason": "Requested slot blocked by apron_mars_capacity, wake_turbulence_separation; re-timed (+33m arr / +25m dep) to 07:08/07:50 with 45% apron headroom."
+        }
+      ]
+    }
+  }
+}

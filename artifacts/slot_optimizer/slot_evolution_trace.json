@@ -1,0 +1,456 @@
+{
+  "experiment": {
+    "experiment_key": "slot_feasibility_optimizer",
+    "project_id": "sd-proj-382223",
+    "engine_id": "adani-airports-alphaevolve-engine",
+    "location": "global",
+    "model": "api_default",
+    "session_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636",
+    "experiment_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108",
+    "initial_program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337",
+    "seed_train_score": 15.961773,
+    "seed_heldout_score": 7.938653,
+    "seed_hero_score": 0.0,
+    "started_at_utc": "2026-11-29T13:14:42.417904+00:00",
+    "best_program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972541",
+    "best_train_score": 39.537158,
+    "evaluated_count": 20,
+    "best_heldout_score": 33.726027,
+    "best_hero_score": 39.686562,
+    "completed_at_utc": "2026-11-29T13:28:04.069425+00:00",
+    "train_lift_pts": 23.58,
+    "heldout_lift_pts": 25.79,
+    "hero_lift_pts": 39.69
+  },
+  "lineage": [
+    {
+      "step": 0,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337",
+      "parent_programs": [],
+      "feasible": true,
+      "primary_score": 15.961773,
+      "best_so_far": 15.961773,
+      "scores": {
+        "slot_composite_score": 15.961773,
+        "weighted_acceptance_rate": 21.208199,
+        "neg_mean_displacement_min": -32.035714,
+        "apron_mars_headroom_score": 18.970803,
+        "alternative_diversity_score": 11.955267,
+        "neg_p95_latency_ms": -10.388879
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=15.96/100 | accept=21.2% | mean_shift=32.0m | apron_headroom=19.0% | alt_diversity=12.0% | p95=10.4ms"
+    },
+    {
+      "step": 1,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973955",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": false,
+      "primary_score": null,
+      "best_so_far": 15.961773,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_latency_budget] p95 solve latency 535.8ms exceeded 500ms hard real-time budget."
+    },
+    {
+      "step": 2,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972437",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": true,
+      "primary_score": 38.029557,
+      "best_so_far": 38.029557,
+      "scores": {
+        "slot_composite_score": 38.029557,
+        "weighted_acceptance_rate": 44.192135,
+        "neg_mean_displacement_min": -29.657993,
+        "apron_mars_headroom_score": 29.070508,
+        "alternative_diversity_score": 64.122294,
+        "neg_p95_latency_ms": -202.906814
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=38.03/100 | accept=44.2% | mean_shift=29.7m | apron_headroom=29.1% | alt_diversity=64.1% | p95=202.9ms"
+    },
+    {
+      "step": 3,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972895",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": true,
+      "primary_score": 37.942238,
+      "best_so_far": 38.029557,
+      "scores": {
+        "slot_composite_score": 37.942238,
+        "weighted_acceptance_rate": 44.07841,
+        "neg_mean_displacement_min": -28.670918,
+        "apron_mars_headroom_score": 29.115765,
+        "alternative_diversity_score": 62.055556,
+        "neg_p95_latency_ms": -208.540493
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=37.94/100 | accept=44.1% | mean_shift=28.7m | apron_headroom=29.1% | alt_diversity=62.1% | p95=208.5ms"
+    },
+    {
+      "step": 4,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975473",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": false,
+      "primary_score": null,
+      "best_so_far": 38.029557,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_validation] Forbidden builtin call: 'getattr()'."
+    },
+    {
+      "step": 5,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975126",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": true,
+      "primary_score": 38.035407,
+      "best_so_far": 38.035407,
+      "scores": {
+        "slot_composite_score": 38.035407,
+        "weighted_acceptance_rate": 44.786834,
+        "neg_mean_displacement_min": -29.722534,
+        "apron_mars_headroom_score": 28.628369,
+        "alternative_diversity_score": 62.483947,
+        "neg_p95_latency_ms": -197.843979
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=38.04/100 | accept=44.8% | mean_shift=29.7m | apron_headroom=28.6% | alt_diversity=62.5% | p95=197.8ms"
+    },
+    {
+      "step": 6,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975067",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": true,
+      "primary_score": 38.724114,
+      "best_so_far": 38.724114,
+      "scores": {
+        "slot_composite_score": 38.724114,
+        "weighted_acceptance_rate": 45.135886,
+        "neg_mean_displacement_min": -28.590816,
+        "apron_mars_headroom_score": 29.008671,
+        "alternative_diversity_score": 63.380592,
+        "neg_p95_latency_ms": -237.955044
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=38.72/100 | accept=45.1% | mean_shift=28.6m | apron_headroom=29.0% | alt_diversity=63.4% | p95=238.0ms"
+    },
+    {
+      "step": 7,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975211",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": false,
+      "primary_score": null,
+      "best_so_far": 38.724114,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_latency_budget] p95 solve latency 884.4ms exceeded 500ms hard real-time budget."
+    },
+    {
+      "step": 8,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973091",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": true,
+      "primary_score": 37.933508,
+      "best_so_far": 38.724114,
+      "scores": {
+        "slot_composite_score": 37.933508,
+        "weighted_acceptance_rate": 44.673109,
+        "neg_mean_displacement_min": -28.671769,
+        "apron_mars_headroom_score": 29.321204,
+        "alternative_diversity_score": 59.224387,
+        "neg_p95_latency_ms": -197.773664
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=37.93/100 | accept=44.7% | mean_shift=28.7m | apron_headroom=29.3% | alt_diversity=59.2% | p95=197.8ms"
+    },
+    {
+      "step": 9,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973287",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975473"
+      ],
+      "feasible": true,
+      "primary_score": 37.779461,
+      "best_so_far": 38.724114,
+      "scores": {
+        "slot_composite_score": 37.779461,
+        "weighted_acceptance_rate": 44.786834,
+        "neg_mean_displacement_min": -29.694558,
+        "apron_mars_headroom_score": 29.377438,
+        "alternative_diversity_score": 59.661616,
+        "neg_p95_latency_ms": -311.350167
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=37.78/100 | accept=44.8% | mean_shift=29.7m | apron_headroom=29.4% | alt_diversity=59.7% | p95=311.4ms"
+    },
+    {
+      "step": 10,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972685",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972437"
+      ],
+      "feasible": false,
+      "primary_score": null,
+      "best_so_far": 38.724114,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_validation] Forbidden builtin call: 'getattr()'."
+    },
+    {
+      "step": 11,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973117",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": false,
+      "primary_score": null,
+      "best_so_far": 38.724114,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_validation] SyntaxError at line 290: unindent does not match any outer indentation level"
+    },
+    {
+      "step": 12,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975407",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": true,
+      "primary_score": 38.743355,
+      "best_so_far": 38.743355,
+      "scores": {
+        "slot_composite_score": 38.743355,
+        "weighted_acceptance_rate": 44.192135,
+        "neg_mean_displacement_min": -29.657993,
+        "apron_mars_headroom_score": 29.114876,
+        "alternative_diversity_score": 68.821789,
+        "neg_p95_latency_ms": -380.035264
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=38.74/100 | accept=44.2% | mean_shift=29.7m | apron_headroom=29.1% | alt_diversity=68.8% | p95=380.0ms"
+    },
+    {
+      "step": 13,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972109",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975126",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975067",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973091",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973287",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973955",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972895"
+      ],
+      "feasible": true,
+      "primary_score": 37.828132,
+      "best_so_far": 38.743355,
+      "scores": {
+        "slot_composite_score": 37.828132,
+        "weighted_acceptance_rate": 44.192135,
+        "neg_mean_displacement_min": -29.571259,
+        "apron_mars_headroom_score": 28.486532,
+        "alternative_diversity_score": 63.395022,
+        "neg_p95_latency_ms": -234.937894
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=37.83/100 | accept=44.2% | mean_shift=29.6m | apron_headroom=28.5% | alt_diversity=63.4% | p95=234.9ms"
+    },
+    {
+      "step": 14,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972541",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975067",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973955",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975067",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973287",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972437",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973955"
+      ],
+      "feasible": true,
+      "primary_score": 39.537158,
+      "best_so_far": 39.537158,
+      "scores": {
+        "slot_composite_score": 39.537158,
+        "weighted_acceptance_rate": 45.135886,
+        "neg_mean_displacement_min": -28.590816,
+        "apron_mars_headroom_score": 29.043046,
+        "alternative_diversity_score": 68.755051,
+        "neg_p95_latency_ms": -61.455648
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=39.54/100 | accept=45.1% | mean_shift=28.6m | apron_headroom=29.0% | alt_diversity=68.8% | p95=61.5ms"
+    },
+    {
+      "step": 15,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975171",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972685"
+      ],
+      "feasible": true,
+      "primary_score": 29.123687,
+      "best_so_far": 39.537158,
+      "scores": {
+        "slot_composite_score": 29.123687,
+        "weighted_acceptance_rate": 33.645507,
+        "neg_mean_displacement_min": -31.829082,
+        "apron_mars_headroom_score": 22.93227,
+        "alternative_diversity_score": 47.662338,
+        "neg_p95_latency_ms": -133.610972
+      },
+      "insight": "[summary] PASS 14/14 (train): composite=29.12/100 | accept=33.6% | mean_shift=31.8m | apron_headroom=22.9% | alt_diversity=47.7% | p95=133.6ms"
+    },
+    {
+      "step": 16,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972881",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337"
+      ],
+      "feasible": false,
+      "primary_score": null,
+      "best_so_far": 39.537158,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_latency_budget] p95 solve latency 536.0ms exceeded 500ms hard real-time budget."
+    },
+    {
+      "step": 17,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973594",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973287",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975473"
+      ],
+      "feasible": false,
+      "primary_score": null,
+      "best_so_far": 39.537158,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_validation] Runtime error on determinism probe: TypeError: _build_top3_alternatives.<locals>.is_separated() missing 1 required positional argument: 'min_gap'"
+    },
+    {
+      "step": 18,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972907",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973091",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972895",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973955",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973287",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972437"
+      ],
+      "feasible": false,
+      "primary_score": null,
+      "best_so_far": 39.537158,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_latency_budget] p95 solve latency 1771.5ms exceeded 500ms hard real-time budget."
+    },
+    {
+      "step": 19,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972017",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973287",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975407",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973955",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973955",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972541",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972541"
+      ],
+      "feasible": false,
+      "primary_score": null,
+      "best_so_far": 39.537158,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_validation] SyntaxError at line 358: unexpected indent"
+    },
+    {
+      "step": 20,
+      "program_name": "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975452",
+      "parent_programs": [
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3400093303810185337",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972541",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171975407",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972437",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171972895",
+        "projects/986688136486/locations/global/collections/default_collection/engines/adani-airports-alphaevolve-engine/sessions/10575636100264768636/alphaEvolveExperiments/17981849303718220108/alphaEvolvePrograms/3801015918171973287"
+      ],
+      "feasible": false,
+      "primary_score": null,
+      "best_so_far": 39.537158,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_validation] SyntaxError at line 645: unmatched ')'"
+    }
+  ]
+}

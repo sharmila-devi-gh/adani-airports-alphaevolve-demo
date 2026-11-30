@@ -1,0 +1,70 @@
+{
+  "mode": "pure_llm_oneshot_code",
+  "experiment_key": "slot_optimizer",
+  "model": "gemini-2.5-flash",
+  "project_id": "sd-proj-382223",
+  "location": "us-central1",
+  "timestamp_utc": "2026-11-29T13:58:53.154740+00:00",
+  "llm_generation_ms": 45142.4,
+  "usage_metadata": {
+    "promptTokenCount": 4807,
+    "candidatesTokenCount": 326,
+    "totalTokenCount": 12995,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 4807
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 326
+      }
+    ],
+    "thoughtsTokenCount": 7862
+  },
+  "splits": {
+    "train": {
+      "feasible": false,
+      "primary_score": null,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_validation] SyntaxError at line 182: invalid syntax"
+    },
+    "heldout": {
+      "feasible": false,
+      "primary_score": null,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_validation] SyntaxError at line 182: invalid syntax"
+    },
+    "hero": {
+      "feasible": false,
+      "primary_score": null,
+      "scores": {
+        "slot_composite_score": null,
+        "weighted_acceptance_rate": null,
+        "neg_mean_displacement_min": null,
+        "apron_mars_headroom_score": null,
+        "alternative_diversity_score": null,
+        "neg_p95_latency_ms": null
+      },
+      "insight": "[tier1_validation] SyntaxError at line 182: invalid syntax"
+    }
+  },
+  "generated_code": "\"\"\"Wave-1 Slot Feasibility & Alternative-Slot Optimizer (Gen-0 Seed Program).\n\nImmutable helper functions outside the evolve block expose exact capacity checks\nand apron/MARS headroom metrics. AlphaEvolve mutates ONLY the algorithm inside\nthe evolve block.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Any, Dict, List, Optional, Sequence, Tuple\n\nfrom domain.schemas import (\n    AirportConfig,\n    SlotAlternative,\n    SlotDecision,\n    SlotPlan,\n    SlotRequest,\n    SlotScenario,\n    format_hhmm,\n    is_heavy,\n)\nfrom domain.validators import _apron_envelope_limits, _check_movement_stream, _in_curfew\n\nFlightTuple = Tuple[str, str, str, int, int, int, int]\n\n\ndef committed_to_tuples(scenario: SlotScenario) -> List[FlightTuple]:\n    \"\"\"Convert immutable committed slots to lightweight tuples for feasibility checks.\"\"\"\n    return [\n        (cs.slot_id, cs.sector, cs.icao_code, cs.arr_min, cs.dep_min, cs.pax_arr, cs.pax_dep)\n        for cs in scenario.committed_slots\n    ]\n\n\ndef extract_capacity_limits(config: AirportConfig, scenario: SlotScenario) -> Dict[str, Any]:\n    \"\"\"Return exact weather-adjusted runway, terminal pax, curfew, and apron/MARS limits.\"\"\"\n    mars_w, ded_w, ded_n = _apron_envelope_limits(config)\n    wx = scenario.weather_capacity_factor\n    return {\n        \"atm_60\": max(1, int(config.runway.declared_atm_per_hour * wx)),\n        \"atm_15\": max(1, int(config.runway.declared_atm_per_15min * wx)),\n        \"sep_standard_min\": config.runway.min_separation_standard_min,\n        \"sep_heavy_behind_min\": config.runway.min_separation_heavy_behind_min,\n        \"curfew_windows_min\": config.runway.curfew_windows_min,\n        \"dom_pax_per_hour\": config.terminal.dom_pax_per_hour,\n        \"int_pax_per_hour\": config.terminal.int_pax_per_hour,\n        \"mars_w\": mars_w,\n        \"ded_w\": ded_w,\n        \"ded_n\": ded_n,\n        \"stand_buffer_min\": config.turnaround_rules.stand_buffer_standard_min,\n    }\n\n\ndef check_candidate_slot(\n    config: AirportConfig,\n    scenario: SlotScenario,\n    active_flights: Sequence[FlightTuple],\n    req: SlotRequest,\n    arr_min: int,\n    dep_min: int,\n) -> List[str]:\n    \"\"\"Return list of violated gate names if placing (arr_min, dep_min) is infeasible; empty if valid.\"\"\"\n    turn = dep_min - arr_min\n    if turn < req.min_turn_min or turn > req.max_turn_min:\n        return [\"turnaround_and_shift_bounds\"]\n    if (\n        abs(arr_min - req.requested_arr_min) > req.max_acceptable_shift_min\n        or abs(dep_min - req.requested_dep_min) > req.max_acceptable_shift_min\n        or arr_min < 0\n        or dep_min >= 1800\n    ):\n        return [\"turnaround_and_shift_bounds\"]\n    if _in_curfew(arr_min, config.runway.curfew_windows_min) or _in_curfew(\n        dep_min, config.runway.curfew_windows_min\n    ):\n        return [\"curfew_compliance\"]\n\n    test_flights = list(active_flights)\n    test_flights.append((req.request_id, req.sector, req.icao_code, arr_min, dep_min, req.pax_arr, req.pax_dep))\n    violations = _check_movement_stream(config, scenario.weather_capacity_factor, test_flights)\n    if not violations:\n        return []\n    return sorted({v.gate for v in violations})\n\n\ndef compute_peak_apron_margin(\n    config: AirportConfig,\n    flights: Sequence[FlightTuple],\n) -> float:\n    \"\"\"Compute normalized peak apron/MARS headroom margin in [0.0, 1.0] across `flights`.\"\"\"\n    mars_w, ded_w, ded_n = _apron_envelope_limits(config)\n    total_w_cap = max(1, mars_w + ded_w)\n    turn_buf = config.turnaround_rules.stand_buffer_standard_min\n    events: List[Tuple[int, int, str]] = []\n    for _, _, icao, arr_m, dep_m, _, _ in flights:\n        events.append((arr_m, 1, icao))\n        events.append((dep_m + turn_buf, -1, icao))\n    events.sort(key=lambda x: (x[0], x[1]))\n\n    active_w = 0\n    active_n = 0\n    min_w_ratio = 1.0\n    min_n_ratio = 1.0\n    for _, delta, icao in events:\n        if is_heavy(icao):\n            active_w += delta\n        else:\n            active_n += delta\n        if delta > 0:\n            w_rem = max(0, total_w_cap - active_w)\n            min_w_ratio = min(min_w_ratio, w_rem / float(total_w_cap))\n            w_on_mars = max(0, active_w - ded_w)\n            rem_ded_w = max(0, ded_w - active_w)\n            rem_mars = max(0, mars_w - w_on_mars)\n            max_n = max(1, ded_n + rem_ded_w + 2 * rem_mars)\n            n_rem = max(0, max_n - active_n)\n            min_n_ratio = min(min_n_ratio, n_rem / float(max_n))\n    return 0.55 * min_w_ratio + 0.45 * min_n_ratio\n\n\ndef compute_assigned_apron_margin(\n    config: AirportConfig,\n    final_flights: Sequence[FlightTuple],\n    assigned_flights: Sequence[FlightTuple],\n) -> float:\n    \"\"\"Smooth remaining apron/MARS headroom in [0.0, 1.0] across newly assigned slot windows.\"\"\"\n    if not assigned_flights:\n        return 0.0\n    mars_w, ded_w, ded_n = _apron_envelope_limits(config)\n    total_w_cap = max(1, mars_w + ded_w)\n    turn_buf = config.turnaround_rules.stand_buffer_standard_min\n\n    # Precompute active counts at 5-minute grid ticks spanning assigned intervals\n    tick_margins: List[float] = []\n    for _, _, _, a_arr, a_dep, _, _ in assigned_flights:\n        end_t = a_dep + turn_buf\n        flight_samples: List[float] = []\n        t = a_arr\n        while t <= end_t:\n            w_cnt = 0\n            n_cnt = 0\n            for _, _, icao, f_arr, f_dep, _, _ in final_flights:\n                if f_arr <= t < f_dep + turn_buf:\n                    if is_heavy(icao):\n                        w_cnt += 1\n                    else:\n                        n_cnt += 1\n            w_rem = max(0, total_w_cap - w_cnt)\n            w_ratio = w_rem / float(total_w_cap)\n            w_on_mars = max(0, w_cnt - ded_w)\n            rem_ded_w = max(0, ded_w - w_cnt)\n            rem_mars = max(0, mars_w - w_on_mars)\n            max_n = max(1, ded_n + rem_ded_w + 2 * rem_mars)\n            n_rem = max(0, max_n - n_cnt)\n            n_ratio = n_rem / float(max_n)\n            flight_samples.append(0.55 * w_ratio + 0.45 * n_ratio)\n            t += 5\n        if flight_samples:\n            tick_margins.append(sum(flight_samples) / len(flight_samples))\n    if not tick_margins:\n        return 0.0\n    return sum(tick_margins) / len(tick_margins)\n\n\ndef compute_rolling_15min_load(\n    flights: Sequence[FlightTuple],\n    target_min: int,\n) -> int:\n    \"\"\"Count total runway movements in [target_min - 7, target_min + 7].\"\"\"\n    cnt = 0\n    lo = target_min - 7\n    hi = target_min + 7\n    for _, _, _, arr_m, dep_m, _, _ in flights:\n        if lo <= arr_m <= hi:\n            cnt += 1\n        if lo <= dep_m <= hi:\n            cnt += 1\n    return cnt\n\n\n# EVOLVE-BLOCK-START\n```python\ndef solve_slot_scenario(config: AirportConfig, scenario: SlotScenario) -> SlotPlan:\n    \"\"\"Optimized solver for Wave-1 Slot Feasibility & Alternative-Slot problem.\"\"\"\n\n    # Constants\n    MAX_TIME_MIN = 1800  # Max minute for arrays (0 to 1800 inclusive)\n\n    # Helper to convert SlotRequest and assigned times to FlightTuple\n    def _req_to_flight_tuple(req: SlotRequest, arr_min: int, dep_min: int) -> FlightTuple:\n        return (req.request_id, req.sector, req.icao_code, arr_min, dep_min, req.pax_arr, req.pax_dep)\n\n    # --- Minute Array Management ---\n    # This class manages precomputed minute-by-minute aggregates for fast capacity checks.\n    # It's designed to be updated incrementally as flights are assigned.\n    class MinuteArrays:\n        def __init__(self):\n            self.movements_at_min = [0] * (MAX_TIME_MIN + 1)\n            self.dom_pax_arr_at_min = [0] * (MAX_TIME_MIN + 1)\n            self.dom_pax_dep_at_min = [0] * (MAX_TIME_MIN + 1)\n            self.int_pax_arr_at_min = [0] * (MAX\n# EVOLVE-BLOCK-END\n"
+}
