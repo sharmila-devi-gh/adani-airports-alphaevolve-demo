@@ -341,6 +341,7 @@ def run_direct_hero_schedule_probe(
         "parse_error": parse_error,
         "validation": val.to_dict(),
         "kpis": kpis,
+        "plan": plan.to_dict(),
     }
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     (ARTIFACTS_DIR / "stand_direct_llm_hero.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
@@ -365,31 +366,37 @@ def main() -> int:
         action="store_true",
         help="Also run direct LLM-in-the-loop JSON schedule probe on STAND_HERO_01",
     )
+    parser.add_argument(
+        "--direct-only",
+        action="store_true",
+        help="Run ONLY the fast (~5s) direct Pure LLM schedule probe on STAND_HERO_01 for the Gantt view",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Offline prompt & evaluator check (zero GCP calls)")
     args = parser.parse_args()
 
     print("=" * 78)
-    print("PURE LLM BASELINE BENCHMARK (Mode B One-Shot Code + Direct Schedule Audit)")
+    print("PURE LLM BASELINE BENCHMARK (Direct Schedule Gantt Audit + Optional Mode B)")
     print("=" * 78)
     print(f"Target Project : {args.project_id} ({args.location})")
     print(f"Gemini Model   : {args.model}")
-    print(f"Experiments    : {args.experiment} | Direct Hero Probe: {args.include_direct_hero}")
+    print(f"Direct Only    : {args.direct_only} | Experiments: {args.experiment}")
 
-    targets = ["slot_optimizer", "stand_gate_optimizer"] if args.experiment == "both" else (
-        ["slot_optimizer"] if args.experiment == "slot" else ["stand_gate_optimizer"]
-    )
-    for exp_key in targets:
-        res = run_oneshot_code_experiment(
-            experiment_key=exp_key,
-            project_id=args.project_id,
-            location=args.location,
-            model=args.model,
-            dry_run=args.dry_run,
+    if not args.direct_only:
+        targets = ["slot_optimizer", "stand_gate_optimizer"] if args.experiment == "both" else (
+            ["slot_optimizer"] if args.experiment == "slot" else ["stand_gate_optimizer"]
         )
-        if args.dry_run:
-            print(f"  [DRY-RUN] {exp_key}: prompt={res['prompt_bytes']} bytes, gen0_train={res['gen0_train_score']}")
+        for exp_key in targets:
+            res = run_oneshot_code_experiment(
+                experiment_key=exp_key,
+                project_id=args.project_id,
+                location=args.location,
+                model=args.model,
+                dry_run=args.dry_run,
+            )
+            if args.dry_run:
+                print(f"  [DRY-RUN] {exp_key}: prompt={res['prompt_bytes']} bytes, gen0_train={res['gen0_train_score']}")
 
-    if args.include_direct_hero or args.dry_run:
+    if args.direct_only or args.include_direct_hero or args.dry_run:
         d_res = run_direct_hero_schedule_probe(
             project_id=args.project_id,
             location=args.location,

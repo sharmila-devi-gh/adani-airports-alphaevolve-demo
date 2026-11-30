@@ -514,6 +514,13 @@ def run_stand_comparison(
             "policies": per_policy,
         }
 
+    pure_llm_path = ARTIFACTS_ROOT / "pure_llm_baseline" / "stand_direct_llm_hero.json"
+    pure_llm_data: Optional[Dict[str, Any]] = None
+    if pure_llm_path.is_file():
+        loaded_llm = json.loads(pure_llm_path.read_text(encoding="utf-8"))
+        if loaded_llm.get("scenario_id") == sc.scenario_id:
+            pure_llm_data = loaded_llm
+
     return {
         "scenario": sc.to_dict(),
         "airport_config": cfg.to_dict(),
@@ -523,6 +530,7 @@ def run_stand_comparison(
             "kpis": {k: round(v, 2) for k, v in disrupted_kpis.items()},
             "plan": disrupted_plan.to_dict(),
         },
+        "pure_llm": pure_llm_data,
         "gen0": _exec_bundle(stand_seed.solve_stand_scenario),
         "evolved": _exec_bundle(active_fn),
     }

@@ -4,13 +4,13 @@
   "model": "gemini-3.8-flash",
   "project_id": "sd-proj-382223",
   "location": "global",
-  "timestamp_utc": "2026-11-30T19:51:05.319599+00:00",
-  "latency_ms": 4433.5,
+  "timestamp_utc": "2026-11-30T23:28:52.868302+00:00",
+  "latency_ms": 6017.6,
   "raw_schedule_bytes_egressed": 10421,
   "usage_metadata": {
     "promptTokenCount": 4638,
-    "candidatesTokenCount": 812,
-    "totalTokenCount": 5450,
+    "candidatesTokenCount": 738,
+    "totalTokenCount": 5376,
     "trafficType": "ON_DEMAND",
     "promptTokensDetails": [
       {
@@ -21,7 +21,7 @@
     "candidatesTokensDetails": [
       {
         "modality": "TEXT",
-        "tokenCount": 812
+        "tokenCount": 738
       }
     ]
   },
@@ -32,13 +32,13 @@
     "violations": [
       {
         "gate": "stand_overlap_and_buffers",
-        "entity_id": "FL_018",
-        "message": "Stand R01 conflict/buffer breach (-1m < 15m): FL_003[06:46-07:46] vs FL_018[07:45-08:41]"
+        "entity_id": "FL_015",
+        "message": "Stand R05 conflict/buffer breach (-11m < 20m): LH_756[06:35-08:15] vs FL_015[08:04-09:06]"
       },
       {
         "gate": "stand_overlap_and_buffers",
-        "entity_id": "FL_012",
-        "message": "Stand R02 conflict/buffer breach (-12m < 20m): FL_020[07:11-08:13] vs FL_012[08:01-09:03]"
+        "entity_id": "FL_018",
+        "message": "Stand R01 conflict/buffer breach (-1m < 15m): FL_003[06:46-07:46] vs FL_018[07:45-08:41]"
       },
       {
         "gate": "mars_adjacency_lock",
@@ -58,17 +58,320 @@
     }
   },
   "kpis": {
-    "balanced_score": 73.75,
+    "balanced_score": 72.32,
     "contact_stand_share_pct": 67.09,
-    "stability_score": 82.86,
+    "stability_score": 77.14,
     "tow_and_buffer_score": 79.63,
     "connect_and_vip_score": 65.0,
     "contact_flights": 23.0,
     "remote_flights": 10.0,
-    "swap_count": 4.0,
+    "swap_count": 6.0,
     "late_swap_count": 2.0,
     "tow_count": 0.0,
     "mean_slack_min": 18.89,
     "missed_connects": 0.0
+  },
+  "plan": {
+    "scenario_id": "STAND_HERO_01",
+    "policy_name": "direct_llm_gemini-3.8-flash",
+    "assignments": [
+      {
+        "flight_id": "FL_L04",
+        "stand_id": "S16",
+        "gate_id": "G16",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_L01",
+        "stand_id": "S01",
+        "gate_id": "G01",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_L03",
+        "stand_id": "S10A",
+        "gate_id": "G10A",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_L02",
+        "stand_id": "S02",
+        "gate_id": "G02",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_L05",
+        "stand_id": "S03",
+        "gate_id": "G03",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "GA_VIP",
+        "stand_id": "R06",
+        "gate_id": "BG06",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "AI_191",
+        "stand_id": "R04",
+        "gate_id": "BG04",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "LH_756",
+        "stand_id": "R05",
+        "gate_id": "BG05",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "AI_101",
+        "stand_id": "S10",
+        "gate_id": "G10",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "AI_612",
+        "stand_id": "S12",
+        "gate_id": "G12",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_003",
+        "stand_id": "R01",
+        "gate_id": "BG01",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_026",
+        "stand_id": "S02",
+        "gate_id": "G02",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "6E_405",
+        "stand_id": "S04",
+        "gate_id": "G04",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_014",
+        "stand_id": "S01",
+        "gate_id": "G01",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_020",
+        "stand_id": "R02",
+        "gate_id": "BG02",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_011",
+        "stand_id": "S16B",
+        "gate_id": "G16B",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_010",
+        "stand_id": "S12B",
+        "gate_id": "G12B",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_018",
+        "stand_id": "R01",
+        "gate_id": "BG01",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_009",
+        "stand_id": "S03",
+        "gate_id": "G03",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_006",
+        "stand_id": "S16A",
+        "gate_id": "G16A",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_012",
+        "stand_id": "R03",
+        "gate_id": "BG03",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_015",
+        "stand_id": "R05",
+        "gate_id": "BG05",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_019",
+        "stand_id": "R06",
+        "gate_id": "BG06",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_004",
+        "stand_id": "S01",
+        "gate_id": "G01",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_008",
+        "stand_id": "R04",
+        "gate_id": "BG04",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_007",
+        "stand_id": "S14B",
+        "gate_id": "G14B",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_002",
+        "stand_id": "S12A",
+        "gate_id": "G12A",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_005",
+        "stand_id": "S02",
+        "gate_id": "G02",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_013",
+        "stand_id": "S04",
+        "gate_id": "G04",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_016",
+        "stand_id": "S10A",
+        "gate_id": "G10A",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_017",
+        "stand_id": "S03",
+        "gate_id": "G03",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_001",
+        "stand_id": "S10B",
+        "gate_id": "G10B",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      },
+      {
+        "flight_id": "FL_023",
+        "stand_id": "S14A",
+        "gate_id": "G14A",
+        "requires_tow": false,
+        "tow_to_stand_id": null,
+        "tow_start_min": null,
+        "reason": "Direct LLM"
+      }
+    ]
   }
 }

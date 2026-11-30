@@ -60,6 +60,15 @@ st.markdown(
         display: inline-block; padding: 3px 10px; border-radius: 999px;
         background: #7f1d1d; color: #fecaca; font-size: 0.80rem; font-weight: 600;
       }
+      button[kind="primary"], [data-testid="stBaseButton-primary"] {
+        background-color: #059669 !important;
+        border-color: #059669 !important;
+        color: #ffffff !important;
+      }
+      button[kind="primary"]:hover, [data-testid="stBaseButton-primary"]:hover {
+        background-color: #047857 !important;
+        border-color: #047857 !important;
+      }
     </style>
     """,
     unsafe_allow_html=True,
@@ -313,7 +322,9 @@ def _build_stand_gantt(
     tow_dur = int(cfg["turnaround_rules"]["tow_duration_min"])
 
     records: List[Dict[str, Any]] = []
-    for a in plan_dict["assignments"]:
+    for a in plan_dict.get("assignments", []):
+        if a["flight_id"] not in flights_map:
+            continue
         f = flights_map[a["flight_id"]]
         is_viol = f["flight_id"] in violated_flight_ids
         if is_viol:
@@ -337,6 +348,8 @@ def _build_stand_gantt(
             legs.append((a["stand_id"], f["eibt_min"], f["eobt_min"], "Full Turn"))
 
         for sid, s_min, e_min, leg_lbl in legs:
+            if sid not in stand_meta:
+                continue
             st_info = stand_meta[sid]
             records.append(
                 {
@@ -472,18 +485,22 @@ def _render_stand_tab() -> None:
             )
             st.dataframe(ev_df, use_container_width=True, hide_index=True)
 
-    # Plan selector
+    pure_llm = res.get("pure_llm")
+    pure_llm_model = pure_llm.get("model", "gemini-3.8-flash") if pure_llm else "gemini-3.8-flash"
+
+    # Plan selector (includes Pure LLM directly in the Gantt comparison!)
     view_choices = {
-        "🔴 Disrupted Baseline (Unresolved Hard Conflicts)": ("disrupted", "disrupted"),
-        "⚪ Gen-0 Remote-First Baseline": ("gen0", "max_contact"),
-        "🟢 Option A: Max Contact Stands (AlphaEvolve Pareto)": ("evolved", "max_contact"),
-        "🔵 Option B: Min Disruption / Fewest Late Swaps (AlphaEvolve Pareto)": ("evolved", "min_disruption"),
-        "🟡 Option C: Weather Buffer Resilience (AlphaEvolve Pareto)": ("evolved", "weather_resilience"),
+        "🔴 Disrupted Baseline (Unresolved Conflicts)": ("disrupted", "disrupted"),
+        f"🟠 Pure LLM Output ({pure_llm_model})": ("pure_llm", "pure_llm"),
+        "⚪ Before AlphaEvolve Baseline": ("gen0", "max_contact"),
+        "🟢 Option A: Max Contact Stands (AlphaEvolve)": ("evolved", "max_contact"),
+        "🔵 Option B: Min Disruption (AlphaEvolve)": ("evolved", "min_disruption"),
+        "🟡 Option C: Weather Buffer Resilience (AlphaEvolve)": ("evolved", "weather_resilience"),
     }
     selected_view = st.radio(
         "Compare Gantt Plan View",
         list(view_choices.keys()),
-        index=2,
+        index=3,
         horizontal=True,
     )
     source_key, policy_key = view_choices[selected_view]
@@ -491,15 +508,40 @@ def _render_stand_tab() -> None:
     if source_key == "disrupted":
         active_obj = disrupted
         active_latency = 0.0
+        latency_sub = "Unresolved baseline"
+    elif source_key == "pure_llm":
+        if pure_llm is None:
+            st.warning(
+                "Pure LLM Gantt artifact not captured yet. Run this quick 5-second command on your Cloudtop, then click **Reload Evolved Artifacts**:"
+            )
+            st.code("python3 scripts/run_pure_llm_baseline.py --direct-only", language="bash")
+            return
+        active_obj = pure_llm
+        active_latency = float(pure_llm.get("latency_ms", 0.0))
+        egress_b = int(pure_llm.get("raw_schedule_bytes_egressed", 0))
+        latency_sub = f"{egress_b:,}B schedule sent to LLM"
     elif source_key == "gen0":
         active_obj = gen0["policies"][policy_key]
         active_latency = gen0["latency_ms"]
+        latency_sub = "0 LLM tokens"
     else:
         active_obj = evolved["policies"][policy_key]
         active_latency = evolved["latency_ms"]
+        latency_sub = "0 LLM tokens · 0B egress"
 
     val = active_obj["validation"]
-    kpis = active_obj["kpis"]
+    kpis = active_obj.get("kpis") or {
+        "contact_stand_share_pct": 0.0,
+        "contact_flights": 0,
+        "remote_flights": 0,
+        "stability_score": 0.0,
+        "swap_count": 0,
+        "late_swap_count": 0,
+        "tow_and_buffer_score": 0.0,
+        "mean_slack_min": 0.0,
+        "connect_and_vip_score": 0.0,
+        "missed_connects": 0,
+    }
     violated_ids = {v["entity_id"] for v in val["violations"]}
 
     # KPI Row
@@ -514,7 +556,7 @@ def _render_stand_tab() -> None:
     c3.metric("Schedule Stability", f"{kpis['stability_score']:.1f} / 100", f"{int(kpis['swap_count'])} swaps ({int(kpis['late_swap_count'])} late)")
     c4.metric("Buffer & Tow Score", f"{kpis['tow_and_buffer_score']:.1f} / 100", f"{kpis['mean_slack_min']:.1f}m avg slack")
     c5.metric("Connects & VIP", f"{kpis['connect_and_vip_score']:.1f} / 100", f"{int(kpis['missed_connects'])} missed")
-    c6.metric("Solve Latency", f"{active_latency:.1f} ms", "0 LLM tokens")
+    c6.metric("Solve Latency", f"{active_latency:.1f} ms", latency_sub)
 
     if not val["is_valid"]:
         st.error(
@@ -523,17 +565,38 @@ def _render_stand_tab() -> None:
         )
 
     # Interactive Gantt Chart
-    fig_gantt = _build_stand_gantt(res, active_obj["plan"], f"Aviio Stand & Gate Gantt — {selected_view}", violated_ids)
-    st.plotly_chart(fig_gantt, use_container_width=True)
+    if active_obj.get("plan"):
+        fig_gantt = _build_stand_gantt(res, active_obj["plan"], f"Aviio Stand & Gate Gantt — {selected_view}", violated_ids)
+        st.plotly_chart(fig_gantt, use_container_width=True)
+    else:
+        st.info(
+            "Pure LLM violations & latency are loaded above. To plot Pure LLM's stand bars directly on this Gantt chart, "
+            "run this 5-second update on Cloudtop and click **Reload Evolved Artifacts**:"
+        )
+        st.code("python3 scripts/run_pure_llm_baseline.py --direct-only", language="bash")
 
-    # Side-by-side Top-3 Pareto Trade-Off Table + Scatter
-    col_tbl, col_scat = st.columns([1.4, 1.0])
+    # Full-width Comparison Matrix (Pure LLM vs. Before AlphaEvolve Baseline vs. AlphaEvolve Top-3)
     pareto_rows = []
+    if pure_llm is not None:
+        p_val = pure_llm["validation"]
+        p_kp = pure_llm.get("kpis") or {}
+        pareto_rows.append(
+            {
+                "Plan": f"Pure LLM ({pure_llm_model})",
+                "Safety": "8/8 PASS" if p_val["is_valid"] else f"FAIL ({p_val['hard_violation_count']} violations)",
+                "Contact %": p_kp.get("contact_stand_share_pct", 0.0),
+                "Stability": p_kp.get("stability_score", 0.0),
+                "Buffer/Tow": p_kp.get("tow_and_buffer_score", 0.0),
+                "Conn/VIP": p_kp.get("connect_and_vip_score", 0.0),
+                "Swaps": int(p_kp.get("swap_count", 0)),
+                "Latency (ms)": round(float(pure_llm.get("latency_ms", 0.0)), 1),
+            }
+        )
     for label_name, obj, lat in [
-        ("Gen-0 Baseline", gen0["policies"]["max_contact"], gen0["latency_ms"]),
-        ("Option A: Max Contact", evolved["policies"]["max_contact"], evolved["latency_ms"]),
-        ("Option B: Min Disruption", evolved["policies"]["min_disruption"], evolved["latency_ms"]),
-        ("Option C: Weather Resilience", evolved["policies"]["weather_resilience"], evolved["latency_ms"]),
+        ("Before AlphaEvolve Baseline", gen0["policies"]["max_contact"], gen0["latency_ms"]),
+        ("Option A: Max Contact (AlphaEvolve)", evolved["policies"]["max_contact"], evolved["latency_ms"]),
+        ("Option B: Min Disruption (AlphaEvolve)", evolved["policies"]["min_disruption"], evolved["latency_ms"]),
+        ("Option C: Weather Resilience (AlphaEvolve)", evolved["policies"]["weather_resilience"], evolved["latency_ms"]),
     ]:
         kp = obj["kpis"]
         pareto_rows.append(
@@ -550,44 +613,28 @@ def _render_stand_tab() -> None:
         )
     df_pareto = pd.DataFrame(pareto_rows)
 
-    with col_tbl:
-        st.subheader("Top-3 Pareto Trade-Off Matrix (vs. Gen-0)")
-        st.dataframe(df_pareto, use_container_width=True, hide_index=True)
-        st.caption(
-            f"Bundle Composite: Gen-0 `{gen0['bundle_scores']['stand_composite_score']:.2f}` → "
-            f"Active `{evolved['bundle_scores']['stand_composite_score']:.2f}` "
-            f"(Pareto Diversity: `{evolved['bundle_scores']['pareto_diversity_score']:.1f}%`)"
-        )
+    st.subheader("Side-by-Side Comparison: Pure LLM vs. Before AlphaEvolve vs. AlphaEvolve")
+    st.dataframe(df_pareto, use_container_width=True, hide_index=True)
+    st.caption(
+        f"Bundle Composite: Before AlphaEvolve Baseline `{gen0['bundle_scores']['stand_composite_score']:.2f}` → "
+        f"AlphaEvolve `{evolved['bundle_scores']['stand_composite_score']:.2f}` "
+        f"(Pareto Diversity: `{evolved['bundle_scores']['pareto_diversity_score']:.1f}%`)"
+    )
 
-    with col_scat:
-        fig_p = px.scatter(
-            df_pareto,
-            x="Stability",
-            y="Contact %",
-            size="Buffer/Tow",
-            color="Plan",
-            text="Plan",
-            title="Pareto Frontier: Contact Share vs. Stability",
-            range_x=[0, 105],
-            range_y=[0, 105],
-        )
-        fig_p.update_traces(textposition="top center")
-        fig_p.update_layout(height=300, margin=dict(l=15, r=15, t=40, b=20), showlegend=False)
-        st.plotly_chart(fig_p, use_container_width=True)
-
-    # Executive Brief + Human-in-the-Loop L2 Release & L1 Kill-Switch
+    # Full-width Executive Brief
     st.divider()
-    col_brief, col_ctrl = st.columns([1.8, 1.0])
     chosen_pol_for_release = policy_key if source_key == "evolved" else "max_contact"
-    with col_brief:
-        st.subheader("AOCC Duty Manager Executive Briefing")
-        st.markdown(demo_service.build_executive_brief(res, chosen_pol_for_release))
+    st.subheader("AOCC Duty Manager Executive Briefing")
+    st.markdown(demo_service.build_executive_brief(res, chosen_pol_for_release))
 
-    with col_ctrl:
-        st.subheader("Human Governance Gate (L2 / L1)")
-        st.caption(f"Current Operational Mode: `{st.session_state.released_state}`")
-        sel_pol_obj = evolved["policies"][chosen_pol_for_release]
-        can_release = sel_pol_obj["validation"]["is_valid"]
+    # Full-width Human Governance Gate at the very bottom
+    st.divider()
+    st.subheader("Human Governance Gate (L2 / L1)")
+    st.caption(f"Current Operational Mode: `{st.session_state.released_state}`")
+    sel_pol_obj = evolved["policies"][chosen_pol_for_release]
+    can_release = sel_pol_obj["validation"]["is_valid"]
+    btn_col1, btn_col2, _ = st.columns([1.2, 1.2, 1.6])
+    with btn_col1:
         if st.button(
             f"✅ L2 Approve & Release ({chosen_pol_for_release})",
             disabled=not can_release,
@@ -605,7 +652,7 @@ def _render_stand_tab() -> None:
                 ),
             )
             st.success(f"Released `{chosen_pol_for_release}` cleanly (0 hard violations).")
-
+    with btn_col2:
         if st.button("🛑 Kill-Switch: Revert to L1 Advisory", use_container_width=True):
             st.session_state.released_state = "L1_ADVISORY"
             st.session_state.audit_trail.insert(
