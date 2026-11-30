@@ -257,8 +257,8 @@ def main() -> int:
     parser.add_argument("--location", default=os.environ.get("AE_LOCATION", "global"))
     parser.add_argument(
         "--model",
-        default="",
-        help="Optional model or weighted mixture (leave empty to use AlphaEvolve GA API default)",
+        default="gemini-3.8-flash",
+        help="AlphaEvolve model or weighted mixture (default: gemini-3.8-flash)",
     )
     parser.add_argument("--max-programs", type=int, default=20, help="Candidate programs to evaluate (default: 20)")
     parser.add_argument("--concurrency", type=int, default=4, help="Parallel generation concurrency")

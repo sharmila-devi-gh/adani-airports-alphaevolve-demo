@@ -65,8 +65,10 @@ def call_vertex_gemini(
     )
     gen_cfg: Dict[str, Any] = {
         "temperature": temperature,
-        "maxOutputTokens": 8192,
+        "maxOutputTokens": 32768,
     }
+    if model.startswith("gemini-3"):
+        gen_cfg["thinkingConfig"] = {"thinkingLevel": "LOW"}
     if response_mime_type:
         gen_cfg["responseMimeType"] = response_mime_type
 
@@ -98,7 +100,10 @@ def call_vertex_gemini(
     if not candidates:
         raise RuntimeError(f"Vertex Gemini returned no candidates: {raw[:400]}")
     parts = candidates[0].get("content", {}).get("parts", [])
-    text = "".join(str(p.get("text", "")) for p in parts).strip()
+    text_parts = [str(p.get("text", "")) for p in parts if isinstance(p, dict) and "text" in p and not p.get("thought")]
+    if not text_parts:
+        text_parts = [str(p.get("text", "")) for p in parts if isinstance(p, dict) and "text" in p]
+    text = "".join(text_parts).strip()
     usage = data.get("usageMetadata", {})
     return text, elapsed_ms, usage
 
@@ -352,8 +357,8 @@ def run_direct_hero_schedule_probe(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run Pure LLM baselines (Mode B one-shot code + Direct Hero probe).")
     parser.add_argument("--project-id", default=os.environ.get("GCP_PROJECT_ID", "sd-proj-382223"))
-    parser.add_argument("--location", default="us-central1", help="Vertex AI Gemini region (default: us-central1)")
-    parser.add_argument("--model", default="gemini-2.5-flash", help="Vertex AI Gemini model (default: gemini-2.5-flash)")
+    parser.add_argument("--location", default="global", help="Vertex AI Gemini region (default: global for gemini-3.8-flash)")
+    parser.add_argument("--model", default="gemini-3.8-flash", help="Vertex AI Gemini model (default: gemini-3.8-flash)")
     parser.add_argument("--experiment", default="both", choices=("slot", "stand", "both"))
     parser.add_argument(
         "--include-direct-hero",

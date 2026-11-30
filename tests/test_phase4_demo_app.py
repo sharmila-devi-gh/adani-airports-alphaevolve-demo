@@ -126,10 +126,10 @@ class DemoAppAndServiceTest(unittest.TestCase):
         self.assertIn("# EVOLVE-BLOCK-START\ndef solve_slot_scenario", spliced)
         self.assertTrue(spliced.rstrip().endswith("# EVOLVE-BLOCK-END"))
 
-        # Dry-run checks pass cleanly
-        dry_stand = pllm.run_oneshot_code_experiment("stand_gate_optimizer", "sd-proj-382223", "us-central1", "gemini-2.5-flash", dry_run=True)
+        # Dry-run checks pass cleanly with gemini-3.8-flash on global
+        dry_stand = pllm.run_oneshot_code_experiment("stand_gate_optimizer", "sd-proj-382223", "global", "gemini-3.8-flash", dry_run=True)
         self.assertGreater(dry_stand["gen0_train_score"], 25.0)
-        dry_direct = pllm.run_direct_hero_schedule_probe("sd-proj-382223", "us-central1", "gemini-2.5-flash", dry_run=True)
+        dry_direct = pllm.run_direct_hero_schedule_probe("sd-proj-382223", "global", "gemini-3.8-flash", dry_run=True)
         self.assertGreater(dry_direct["prompt_bytes_egressed_if_live"], 2000)
 
         # Comparison loader returns reality matrix + reads saved live Pure LLM artifacts
