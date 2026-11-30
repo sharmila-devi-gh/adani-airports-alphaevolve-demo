@@ -78,17 +78,30 @@ def _provenance_pill(prov: Dict[str, Any]) -> str:
     return f'<span class="pill-preview">◐ {prov["badge"]}</span>'
 
 
-def _render_sidebar() -> None:
+def _render_sidebar() -> str:
     st.sidebar.title("✈️ AAHL AlphaEvolve")
     st.sidebar.caption("Offline Evolutionary Discovery → Sub-Second Deterministic Execution")
 
-    _, slot_prov = demo_service.load_active_slot_solver()
-    _, stand_prov = demo_service.load_active_stand_solver()
+    demo_choices = {
+        "Demo 1 — Stand & Gate Allocation (Primary)": "stand_gate_optimizer",
+        "Demo 2 — Slot Feasibility (Standalone)": "slot_optimizer",
+    }
+    selected_label = st.sidebar.radio(
+        "Select Standalone Demo",
+        list(demo_choices.keys()),
+        index=0,
+        help="Focus on one end-to-end demo at a time. Demo 1 (Stand & Gate) is the primary walkthrough.",
+    )
+    selected_demo = demo_choices[selected_label]
 
-    st.sidebar.markdown("**Exp #1 — Wave-1 Slot Optimizer**")
-    st.sidebar.markdown(_provenance_pill(slot_prov), unsafe_allow_html=True)
-    st.sidebar.markdown("**Exp #2 — Stand & Gate Optimizer**")
-    st.sidebar.markdown(_provenance_pill(stand_prov), unsafe_allow_html=True)
+    st.sidebar.divider()
+    if selected_demo == "stand_gate_optimizer":
+        _, active_prov = demo_service.load_active_stand_solver()
+        st.sidebar.markdown("**Active Solver — Stand & Gate**")
+    else:
+        _, active_prov = demo_service.load_active_slot_solver()
+        st.sidebar.markdown("**Active Solver — Slot Feasibility**")
+    st.sidebar.markdown(_provenance_pill(active_prov), unsafe_allow_html=True)
 
     st.sidebar.divider()
     if st.sidebar.button("🔄 Reload Evolved Artifacts", use_container_width=True):
@@ -97,16 +110,17 @@ def _render_sidebar() -> None:
 
     st.sidebar.markdown(
         """
-        **Architecture Highlights**
-        - **0 runtime LLM tokens** for optimization
-        - **100% hard safety verified** (`domain/validators.py`)
-        - **Zero raw data egress** during AlphaEvolve discovery
-        - **Multi-airport portable** (`NMIA` ↔ `CSMIA` JSON packs)
+        **Why AlphaEvolve?**
+        - **0 hard safety violations** (8/8 PASS)
+        - **`< 15 ms`** local execution
+        - **0 runtime LLM tokens**
+        - **0 raw flight data egress**
         """
     )
     st.sidebar.caption(
-        "Illustrative synthetic NMIA/CSMIA replay benchmarks. Real AAHL baselines are captured in Days 1–30."
+        "Illustrative synthetic NMIA/CSMIA replay benchmarks. Real airport baselines are captured in Days 1–30."
     )
+    return selected_demo
 
 
 def _render_slot_tab() -> None:
@@ -614,248 +628,107 @@ def _render_stand_tab() -> None:
         st.dataframe(pd.DataFrame(st.session_state.audit_trail), use_container_width=True, hide_index=True)
 
 
-def _render_discovery_tab() -> None:
-    exp_map = {
-        "Experiment #1 — Wave-1 Slot Feasibility Optimizer": "slot_optimizer",
-        "Experiment #2 — Close-Behind Stand & Gate Optimizer": "stand_gate_optimizer",
-    }
-    choice = st.radio("Select AlphaEvolve Experiment", list(exp_map.keys()), horizontal=True)
-    exp_key = exp_map[choice]
-    data = demo_service.load_discovery_studio_data(exp_key)
-
-    if not data["has_live_trace"]:
-        run_cmd = (
-            "python3 scripts/run_slot_evolution.py --max-programs 20 --concurrency 4"
-            if exp_key == "slot_optimizer"
-            else "python3 scripts/run_stand_evolution.py --max-programs 20 --concurrency 4"
-        )
-        st.info(
-            f"No live AlphaEvolve trace saved in `artifacts/{exp_key}/` yet. "
-            f"Run the command below on your authenticated Cloudtop (`sd-proj-382223`) and click **Reload Evolved Artifacts**:"
-        )
-        st.code(run_cmd, language="bash")
-        st.markdown(
-            """
-            **What Happens During Live AlphaEvolve Discovery (Split Privacy Architecture):**
-            1. Only the seed Python source file inside `# EVOLVE-BLOCK` + anonymous scalar scores/insights cross to Google Cloud AlphaEvolve (`sd-proj-382223`).
-            2. All 14 training + 5 held-out + 1 hero operational replay scenarios remain **100% client-side** (`0` raw scenario bytes egressed).
-            3. Every candidate passes our **3-Tier Isolated Evaluator**: AST anti-reward-hacking guard + determinism + `<= 500 ms` latency → 100% hard safety verification → multi-objective Pareto score.
-            4. The winning deterministic Python program is saved locally under `artifacts/` for zero-token production execution.
-            """
-        )
-        return
-
-    meta = data["experiment"]
-    lineage = data["lineage"]
-
-    # Summary KPI cards
-    c1, c2, c3, c4, c5 = st.columns(5)
-    seed_tr = meta.get("seed_train_score") or 0.0
-    best_tr = meta.get("best_train_score") or seed_tr
-    seed_hd = meta.get("seed_heldout_score") or 0.0
-    best_hd = meta.get("best_heldout_score") or seed_hd
-    seed_hr = meta.get("seed_hero_score") or 0.0
-    best_hr = meta.get("best_hero_score") or seed_hr
-
-    c1.metric("Train Score (14 sc)", f"{best_tr:.2f} / 100", f"{best_tr - seed_tr:+.2f} vs Gen-0")
-    c2.metric("Unseen Held-Out (5 sc)", f"{best_hd:.2f} / 100", f"{best_hd - seed_hd:+.2f} vs Gen-0")
-    c3.metric("Hero Scenario", f"{best_hr:.2f} / 100", f"{best_hr - seed_hr:+.2f} vs Gen-0")
-    valid_cnt = sum(1 for row in lineage[1:] if row.get("feasible"))
-    tot_cnt = max(0, len(lineage) - 1)
-    c4.metric("Safety-Valid Candidates", f"{valid_cnt} / {tot_cnt}", "AST + 8 Hard Gates")
-    c5.metric(
-        "Raw Scenario Egress",
-        f"{data['total_raw_scenario_bytes_egressed']} bytes",
-        "100% Split-Privacy",
-    )
-
-    # Evolution curve chart
-    df_lin = pd.DataFrame(lineage)
-    fig = go.Figure()
-    fig.add_trace(
-        go.Scatter(
-            x=df_lin["step"],
-            y=df_lin["best_so_far"],
-            mode="lines+markers",
-            name="Best-So-Far Frontier",
-            line=dict(color="#10b981", width=3, shape="hv"),
-        )
-    )
-    feas_df = df_lin[df_lin["feasible"] == True]
-    disq_df = df_lin[df_lin["feasible"] == False]
-    fig.add_trace(
-        go.Scatter(
-            x=feas_df["step"],
-            y=feas_df["primary_score"],
-            mode="markers",
-            name="Safety-Valid Candidate",
-            marker=dict(color="#0ea5e9", size=9),
-            text=feas_df["insight"],
-        )
-    )
-    if not disq_df.empty:
-        fig.add_trace(
-            go.Scatter(
-                x=disq_df["step"],
-                y=[max(0.0, seed_tr * 0.5)] * len(disq_df),
-                mode="markers",
-                name="Disqualified (AST / Safety / Latency)",
-                marker=dict(color="#ef4444", symbol="x", size=10),
-                text=disq_df["insight"],
-            )
-        )
-    fig.update_layout(
-        title=f"Live AlphaEvolve Learning Curve (`{meta.get('project_id', 'sd-proj-382223')}`)",
-        xaxis_title="Candidate Program Evaluation Step",
-        yaxis_title="Composite Score (0–100)",
-        height=360,
-        margin=dict(l=20, r=20, t=45, b=30),
-        legend=dict(orientation="h", y=1.08),
-    )
-    st.plotly_chart(fig, use_container_width=True)
-
-    col_diff, col_priv = st.columns([1.4, 1.0])
-    with col_diff:
-        st.subheader("Real Python Code Diff (Gen-0 → AlphaEvolve Winner)")
-        st.code(data["diff_patch"] or "# No diff lines recorded.", language="diff")
-
-    with col_priv:
-        st.subheader("Zero-Data-Egress Privacy Boundary Audit")
-        if data["audit_rows"]:
-            df_aud = pd.DataFrame(data["audit_rows"])[
-                ["step", "code_bytes_in", "score_bytes_out", "scenarios_evaluated_locally", "raw_scenario_bytes_egressed", "primary_score"]
-            ]
-            st.dataframe(df_aud, use_container_width=True, hide_index=True)
-        else:
-            st.caption("Privacy JSONL audit logs are written locally on the runner machine (git-ignored).")
-
-
-@st.cache_data(show_spinner=False)
-def _cached_cross_airport() -> Dict[str, Any]:
-    return demo_service.run_cross_airport_benchmark()
-
-
-def _render_portability_tab() -> None:
-    st.subheader("Multi-Airport Config-Pack Portability: NMIA ↔ CSMIA (Zero Code Changes)")
-    st.caption(
-        "The exact same evolved Slot & Stand algorithms execute across both Navi Mumbai (Greenfield) and "
-        "Mumbai CSMIA (Brownfield T1/T2) purely by swapping declarative JSON airport config packs."
-    )
-
-    bench = _cached_cross_airport()
-    nmia = bench["airports"]["NMIA"]
-    csmia = bench["airports"]["CSMIA"]
-
-    col_a, col_b = st.columns(2)
-    for col, code, d in ((col_a, "NMIA", nmia), (col_b, "CSMIA", csmia)):
-        with col:
-            st.markdown(f"### {code} — {d['airport_name']}")
-            st.caption(d["role"])
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Stands (C / R)", f"{d['stand_count']} ({d['contact_stands']}C / {d['remote_stands']}R)", f"{d['mars_groups']} MARS groups")
-            m2.metric(
-                "Exp #1 Slot Score",
-                f"{d['slot_evolved_mean']:.1f} / 100",
-                f"{d['slot_evolved_mean'] - d['slot_gen0_mean']:+.1f} vs Gen-0 ({d['slot_valid_pct']:.0f}% valid)",
-            )
-            m3.metric(
-                "Exp #2 Stand Score",
-                f"{d['stand_evolved_mean']:.1f} / 100",
-                f"{d['stand_evolved_mean'] - d['stand_gen0_mean']:+.1f} vs Gen-0 ({d['stand_valid_pct']:.0f}% valid)",
-            )
-
-    chart_df = pd.DataFrame(
-        [
-            {"Airport": "NMIA", "Experiment": "Exp #1: Slot", "Solver": "Gen-0 Baseline", "Score": nmia["slot_gen0_mean"]},
-            {"Airport": "NMIA", "Experiment": "Exp #1: Slot", "Solver": "Active Evolved", "Score": nmia["slot_evolved_mean"]},
-            {"Airport": "CSMIA", "Experiment": "Exp #1: Slot", "Solver": "Gen-0 Baseline", "Score": csmia["slot_gen0_mean"]},
-            {"Airport": "CSMIA", "Experiment": "Exp #1: Slot", "Solver": "Active Evolved", "Score": csmia["slot_evolved_mean"]},
-            {"Airport": "NMIA", "Experiment": "Exp #2: Stand/Gate", "Solver": "Gen-0 Baseline", "Score": nmia["stand_gen0_mean"]},
-            {"Airport": "NMIA", "Experiment": "Exp #2: Stand/Gate", "Solver": "Active Evolved", "Score": nmia["stand_evolved_mean"]},
-            {"Airport": "CSMIA", "Experiment": "Exp #2: Stand/Gate", "Solver": "Gen-0 Baseline", "Score": csmia["stand_gen0_mean"]},
-            {"Airport": "CSMIA", "Experiment": "Exp #2: Stand/Gate", "Solver": "Active Evolved", "Score": csmia["stand_evolved_mean"]},
-        ]
-    )
-    fig_port = px.bar(
-        chart_df,
-        x="Airport",
-        y="Score",
-        color="Solver",
-        barmode="group",
-        facet_col="Experiment",
-        color_discrete_map={"Gen-0 Baseline": "#94a3b8", "Active Evolved": "#0ea5e9"},
-        title="Zero-Code-Change Generalization Across 40 Synthetic Scenarios (NMIA & CSMIA)",
-        range_y=[0, 100],
-    )
-    fig_port.update_layout(height=360, margin=dict(l=20, r=20, t=55, b=30))
-    st.plotly_chart(fig_port, use_container_width=True)
-
-    st.subheader("Pragmatic 90-Day Joint Pilot Roadmap (AAHL)")
-    roadmap_df = pd.DataFrame(
-        [
-            {
-                "Phase": "Days 1–30 (Shadow Replay & Baseline)",
-                "Scope": "Ingest 30 days of historical Score slots & Aviio stand logs for NMIA/CSMIA inside AAHL VPC; capture true baseline KPIs & run offline AlphaEvolve discovery.",
-                "Governance": "L0/L1 Offline Shadow Only (0 live flight impact)",
-            },
-            {
-                "Phase": "Days 31–60 (L1 Advisory Side-by-Side)",
-                "Scope": "Deploy evolved deterministic Python solvers as sub-second Cloud Run services behind Aviio; display Top-3 Pareto re-plans & ranked slot alternatives beside human coordinators.",
-                "Governance": "L1 Advisory + 100% 8-Gate Safety Verifier",
-            },
-            {
-                "Phase": "Days 61–90 (L2 Human-Approved Release & Scale)",
-                "Scope": "Enable 1-click L2 Duty Manager release with instant L1 kill-switch; replicate via declarative JSON config packs across remaining AAHL airports.",
-                "Governance": "L2 Human Sign-Off + Immutable Audit Trail",
-            },
-        ]
-    )
-    st.dataframe(roadmap_df, use_container_width=True, hide_index=True)
-
-
 @st.cache_data(show_spinner=False)
 def _cached_pure_llm_cmp(experiment_key: str) -> Dict[str, Any]:
     return demo_service.load_pure_llm_comparison(experiment_key)
 
 
-def _render_pure_llm_vs_ae_tab() -> None:
-    st.subheader("Pure LLM vs. Google Cloud AlphaEvolve (Mode B One-Shot Code & Runtime Reality)")
+def _render_verifiers_panel(exp_key: str) -> None:
+    st.markdown("### What Are the Verifiers Used? (3-Tier Deterministic Gate Funnel)")
+    st.caption(
+        "Every candidate program from AlphaEvolve — and every Pure LLM baseline — is audited locally by the exact same "
+        "3-tier deterministic verifier inside an isolated subprocess. Any Tier 1 or Tier 2 breach returns DISQUALIFIED (`score=None`)."
+    )
+    t1, t2, t3 = st.columns(3)
+    with t1:
+        st.info(
+            "**Tier 1 — Code Security, Determinism & Speed**\n"
+            "- **AST Static Guard:** Pure deterministic Python stdlib only (blocks `random`, `os`, `sys`, `time`, `eval`, `exec`, `getattr`, file/network I/O).\n"
+            "- **Tamper Check:** Zero edits allowed outside `# EVOLVE-BLOCK`.\n"
+            "- **Determinism:** Double-run check enforces identical outputs.\n"
+            "- **Speed Budget:** Hard `p95 <= 500 ms` latency limit."
+        )
+    with t2:
+        if exp_key == "stand_gate_optimizer":
+            st.warning(
+                "**Tier 2 — 8 Hard Ramp Safety Gates (Zero Tolerance)**\n"
+                "1. Every flight assigned to a valid stand + matching gate\n"
+                "2. Locked (already parked) flights never moved\n"
+                "3. Zero overlap with AOG / out-of-service stands\n"
+                "4. Plane wingspan fits stand size (`ICAO B/C/E/F`)\n"
+                "5. Domestic / International security segregation (`DOM`/`INT`/`SWING`)\n"
+                "6. Zero overlap + `15m/20m` turnaround & `25m` SWING sweep buffers\n"
+                "7. **MARS lock** respected (`10m` widebody vs. twin-narrowbody lock)\n"
+                "8. Split-stay tow timing & destination validity"
+            )
+        else:
+            st.warning(
+                "**Tier 2 — 8 Hard Slot Safety Gates (Zero Tolerance)**\n"
+                "1. Every incoming request answered (`APPROVED`/`SHIFTED`/`REJECTED`)\n"
+                "2. Turnaround duration & max shift bounds respected\n"
+                "3. Zero arrivals/departures inside airport curfew windows\n"
+                "4. Hourly (60m) & rolling 15-min runway movement caps respected\n"
+                "5. Wake-turbulence separation (`2m` Heavy→Light, `1m` standard)\n"
+                "6. Hourly Domestic & International terminal pax caps respected\n"
+                "7. Physical apron & **MARS** simultaneous bay envelope respected\n"
+                "8. Every listed Top-3 alternative individually verified safe"
+            )
+    with t3:
+        if exp_key == "stand_gate_optimizer":
+            st.success(
+                "**Tier 3 — Business Quality & Pareto Score (0–100)**\n"
+                "Scored *only* if Tiers 1 & 2 pass 100% on all 3 policies:\n"
+                "- **Contact-Stand Share:** Pax on jetbridges vs. remote buses + airline pier match\n"
+                "- **Stability:** Fewest late gate swaps near trigger time\n"
+                "- **Resilience:** Excess delay buffer slack (up to `30m`) + low tows\n"
+                "- **Connects & VIP:** Short-connect walk feasibility + VIP gates\n"
+                "- **Pareto Diversity:** 3 genuinely distinct, non-dominated plans\n"
+                "- **Generalization:** Evolved on 14 train cases; audited on **5 unseen held-out** + hero"
+            )
+        else:
+            st.success(
+                "**Tier 3 — Business Quality Score (0–100)**\n"
+                "Scored *only* if Tiers 1 & 2 pass 100%:\n"
+                "- **40% Priority-Weighted Acceptance** (`APPROVED`/`SHIFTED`)\n"
+                "- **25% Displacement Efficiency** (smallest time shift)\n"
+                "- **20% Downstream Apron & MARS Headroom**\n"
+                "- **15% Top-3 Workable Alternative Diversity & Reasoning**\n"
+                "- **Generalization:** Evolved on 14 train cases; audited on **5 unseen held-out** + hero"
+            )
 
-    # Explicit executive contrast banner requested for leadership walkthroughs
+
+def _render_pure_llm_vs_ae_tab(exp_key: str) -> None:
+    demo_name = "Stand & Gate Allocation" if exp_key == "stand_gate_optimizer" else "Slot Feasibility"
+    st.subheader(f"Pure LLM vs. Google Cloud AlphaEvolve — {demo_name}")
+
+    # Explicit executive contrast banner
     col_llm, col_ae = st.columns(2)
     with col_llm:
         st.error(
-            "**Pure LLM (Direct Schedule Prompting & Unguided One-Shot)**\n\n"
-            "- **Hard Safety:** Pure LLM typically breaks **1–6+ hard ramp/MARS/buffer rules** on multi-constraint disruptions.\n"
-            "- **Latency:** Takes **5–25 seconds** per schedule prompt.\n"
-            "- **Reliability:** **Non-deterministic** across repeated runs; one-shot code without a verifier loop frequently fails AST/schema/edge-case gates.\n"
-            "- **Privacy & Cost:** Direct prompting requires **sending live flight schedules to an LLM on every event** with recurring per-call token cost."
+            "**Pure LLM (Direct Prompting & Unguided One-Shot)**\n\n"
+            "- **Hard Safety:** Pure LLM typically breaks **1–6+ hard ramp/MARS/buffer rules**.\n"
+            "- **Latency:** Takes **5–25 seconds** per schedule event.\n"
+            "- **Reliability:** **Non-deterministic** across runs; Mode B one-shot code without verifier feedback frequently fails safety/edge-case gates.\n"
+            "- **Privacy & Cost:** Direct prompting requires **sending live flight schedules to an LLM on every event**."
         )
     with col_ae:
         st.success(
             "**Google Cloud AlphaEvolve (Verifier-Guided Evolved Python)**\n\n"
-            "- **Hard Safety:** Delivers **0 hard violations (8/8 PASS)** audited across all 20 scenarios (14 train + 5 unseen held-out + 1 hero).\n"
-            "- **Latency:** Executes locally in **`< 15 ms`** (~1,000× faster than direct LLM prompting).\n"
-            "- **Reliability:** **100% bit-for-bit deterministic**, diff-auditable Python discovered via iterative 3-tier verifier feedback.\n"
-            "- **Privacy & Cost:** **0 runtime LLM tokens** and **0 raw operational data egress**."
+            "- **Hard Safety:** Delivers **0 hard violations (8/8 PASS)** across all 20 scenarios (14 train + 5 unseen held-out + 1 hero).\n"
+            "- **Latency:** Runs locally in **`< 15 ms`** (~1,000× faster than direct LLM prompting).\n"
+            "- **Reliability:** **100% deterministic**, auditable Python evolved against our 3-tier verifiers.\n"
+            "- **Privacy & Cost:** **0 runtime LLM tokens** and **0 raw data egress**."
         )
 
-    exp_map = {
-        "Experiment #2 — Close-Behind Stand & Gate Optimizer": "stand_gate_optimizer",
-        "Experiment #1 — Wave-1 Slot Feasibility Optimizer": "slot_optimizer",
-    }
-    choice = st.radio("Select Benchmark Experiment (Mode B Comparison)", list(exp_map.keys()), horizontal=True)
-    exp_key = exp_map[choice]
     cmp_data = _cached_pure_llm_cmp(exp_key)
-
     st.markdown(_provenance_pill(cmp_data["provenance"]), unsafe_allow_html=True)
 
-    # Runtime & Architecture Reality Matrix
-    st.markdown("### Side-by-Side Operational Comparison")
+    # Side-by-side operational comparison matrix
+    st.markdown("### Side-by-Side Operational Reality Matrix")
     st.dataframe(pd.DataFrame(cmp_data["runtime_reality_matrix"]), use_container_width=True, hide_index=True)
 
     # Mode B: Gen-0 vs One-Shot Pure LLM Code vs AlphaEvolve across Train / Heldout / Hero
-    st.markdown("### Mode B Benchmark: Gen-0 Seed vs. One-Shot Pure LLM Code vs. AlphaEvolve")
+    st.markdown("### Mode B Benchmark: Gen-0 Seed vs. Pure LLM One-Shot Code vs. AlphaEvolve")
     g0_sp = cmp_data["gen0_splits"]
     ev_sp = cmp_data["active_splits"]
     os_data = cmp_data["oneshot_llm"]
@@ -891,17 +764,19 @@ def _render_pure_llm_vs_ae_tab() -> None:
         title="3-Tier Verifier Composite Score Across Splits (Disqualified Candidates Score 0)",
         range_y=[0, 100],
     )
-    fig_cmp.update_layout(height=360, margin=dict(l=20, r=20, t=45, b=30), legend=dict(orientation="h", y=1.08))
+    fig_cmp.update_layout(height=340, margin=dict(l=20, r=20, t=45, b=30), legend=dict(orientation="h", y=1.08))
     st.plotly_chart(fig_cmp, use_container_width=True)
 
     # Mode B Live Audit Details or Copy-Paste Run Command
     if os_data is None:
+        short_flag = "stand" if exp_key == "stand_gate_optimizer" else "slot"
+        extra_flag = " --include-direct-hero" if exp_key == "stand_gate_optimizer" else ""
         st.info(
-            "No live Mode B One-Shot Pure LLM artifact captured yet in `artifacts/pure_llm_baseline/`. "
-            "Run this single command on your authenticated Cloudtop (`sd-proj-382223`) and click **Reload Evolved Artifacts**:"
+            "No live Mode B Pure LLM baseline captured yet in `artifacts/pure_llm_baseline/`. "
+            "Run this command on your Cloudtop (`sd-proj-382223`) and click **Reload Evolved Artifacts**:"
         )
         st.code(
-            "python3 scripts/run_pure_llm_baseline.py --experiment both --include-direct-hero",
+            f"python3 scripts/run_pure_llm_baseline.py --experiment {short_flag}{extra_flag}",
             language="bash",
         )
     else:
@@ -923,13 +798,11 @@ def _render_pure_llm_vs_ae_tab() -> None:
         with st.expander("Inspect One-Shot Pure LLM Generated Python Code"):
             st.code(os_data.get("generated_code", ""), language="python")
 
-    # Direct Hero Schedule Probe Audit (Mode A live evidence when present)
-    direct_hero = cmp_data["direct_llm_hero"]
+    # Direct Hero Schedule Probe Audit (for Stand & Gate when run)
+    direct_hero = cmp_data["direct_llm_hero"] if exp_key == "stand_gate_optimizer" else None
     if direct_hero is not None:
         val = direct_hero["validation"]
-        st.markdown(
-            f"#### Live Direct LLM-in-the-Loop Audit on `STAND_HERO_01` (`{direct_hero['model']}`)"
-        )
+        st.markdown(f"#### Live Direct LLM-in-the-Loop Audit on `STAND_HERO_01` (`{direct_hero['model']}`)")
         d1, d2, d3, d4 = st.columns(4)
         d1.metric(
             "Hard Ramp Safety Violations",
@@ -944,50 +817,57 @@ def _render_pure_llm_vs_ae_tab() -> None:
             with st.expander(f"Inspect {len(val['violations'])} Hard Safety Violation(s) Caught on Direct LLM Output", expanded=True):
                 st.dataframe(pd.DataFrame(val["violations"]), use_container_width=True, hide_index=True)
 
-    # Live Verifier Catch Proof from AlphaEvolve Lineage (when available)
-    if cmp_data["evolution_candidates_total"] > 0:
-        st.caption(
-            f"Live AlphaEvolve Verifier Telemetry: Out of `{cmp_data['evolution_candidates_total']}` candidate mutations "
-            f"evaluated locally, `{cmp_data['evolution_candidates_rejected_by_verifier']}` violated Tier-1/Tier-2 AST, "
-            "latency, or hard operational gates and were automatically caught & fed back to guide evolution — "
-            "demonstrating why a single unguided LLM shot is insufficient for safety-critical airport operations."
-        )
+    st.divider()
+    _render_verifiers_panel(exp_key)
+
+    # Optional expandable proof of real evolved code diff (if live AlphaEvolve trace exists)
+    studio = demo_service.load_discovery_studio_data(exp_key)
+    if studio["has_live_trace"] and studio["diff_patch"]:
+        with st.expander("Inspect Real AlphaEvolve Python Diff (Gen-0 → Evolved Winner) & Zero-Egress Audit"):
+            st.caption(
+                f"Live AlphaEvolve Run (`{studio['experiment'].get('project_id', 'sd-proj-382223')}`): "
+                f"Raw scenario bytes egressed = `{studio['total_raw_scenario_bytes_egressed']}` bytes | "
+                f"Candidates caught by verifier during evolution = `{cmp_data['evolution_candidates_rejected_by_verifier']}/{cmp_data['evolution_candidates_total']}`."
+            )
+            st.code(studio["diff_patch"], language="diff")
 
 
 def main() -> None:
-    _render_sidebar()
+    selected_demo = _render_sidebar()
+    if selected_demo == "stand_gate_optimizer":
+        banner_title = "✈️ Adani Airports — AlphaEvolve Stand & Gate Optimizer (Demo 1)"
+        banner_sub = (
+            "Discovered offline via <b>Google Cloud AlphaEvolve</b> and executed online as "
+            "<b>sub-second deterministic Python</b> — <b>0 hard violations (8/8 PASS)</b> in <b>&lt; 15 ms</b>, "
+            "<b>0 runtime LLM tokens</b>, and <b>0 raw flight data egress</b>."
+        )
+        tab1_label = "1. Live Stand & Gate Optimizer (Aviio Gantt)"
+    else:
+        banner_title = "✈️ Adani Airports — AlphaEvolve Slot Feasibility Optimizer (Demo 2)"
+        banner_sub = (
+            "Standalone Wave-1 Slot Feasibility demo discovered offline via <b>Google Cloud AlphaEvolve</b> — "
+            "<b>8/8 hard capacity &amp; safety gates</b> verified in milliseconds with Top-3 ranked alternatives."
+        )
+        tab1_label = "1. Live Slot Feasibility Workbench (Score)"
+
     st.markdown(
-        """
+        f"""
         <div class="hero-banner">
-          <h2>✈️ Adani Airports (AAHL) — AlphaEvolve Dual Airside Optimizer</h2>
-          <p>
-            Two coupled evolutionary optimizers discovered offline via <b>Google Cloud AlphaEvolve</b> and executed online as
-            <b>sub-second, 100% hard-safety-verified deterministic Python</b> — zero runtime LLM tokens, zero raw data egress.
-          </p>
+          <h2>{banner_title}</h2>
+          <p>{banner_sub}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    tab1, tab2, tab3, tab4, tab5 = st.tabs(
-        [
-            "1. Wave-1 Slot Feasibility (Score)",
-            "2. Stand & Gate Gantt Console (Aviio)",
-            "3. Pure LLM vs. AlphaEvolve",
-            "4. AlphaEvolve Discovery Studio",
-            "5. NMIA ↔ CSMIA Portability & 90-Day Plan",
-        ]
-    )
+    tab1, tab2 = st.tabs([tab1_label, "2. Pure LLM vs. AlphaEvolve & Verifiers"])
     with tab1:
-        _render_slot_tab()
+        if selected_demo == "stand_gate_optimizer":
+            _render_stand_tab()
+        else:
+            _render_slot_tab()
     with tab2:
-        _render_stand_tab()
-    with tab3:
-        _render_pure_llm_vs_ae_tab()
-    with tab4:
-        _render_discovery_tab()
-    with tab5:
-        _render_portability_tab()
+        _render_pure_llm_vs_ae_tab(selected_demo)
 
 
 if __name__ == "__main__":

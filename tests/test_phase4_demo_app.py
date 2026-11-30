@@ -30,10 +30,12 @@ class DemoAppAndServiceTest(unittest.TestCase):
             "_render_slot_tab",
             "_render_stand_tab",
             "_render_pure_llm_vs_ae_tab",
-            "_render_discovery_tab",
-            "_render_portability_tab",
+            "_render_verifiers_panel",
         ):
             self.assertIn(expected, fn_names)
+        # Tabs 4 and 5 intentionally removed for focused 2-tab decoupled demos
+        self.assertNotIn("_render_discovery_tab", fn_names)
+        self.assertNotIn("_render_portability_tab", fn_names)
 
     def test_slot_comparison_hero_and_weather_override(self) -> None:
         res = demo_service.run_slot_comparison("SLOT_HERO_01")

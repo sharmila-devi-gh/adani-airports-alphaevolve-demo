@@ -22,7 +22,7 @@ adani-airports-alphaevolve-demo/
 ├── backend/
 │   └── demo_service.py              # Lean artifact-aware runtime loader, live safety re-validator & benchmark service
 ├── frontend/
-│   └── app.py                       # Interactive 5-tab Streamlit + Plotly Aviio Gantt, Pure LLM vs AE & Discovery Studio UI
+│   └── app.py                       # Decoupled 2-tab Streamlit + Plotly UI (Demo 1 Stand & Gate / Demo 2 Slot + Pure LLM vs AE & Verifiers)
 ├── scripts/
 │   ├── alphaevolve_client.py        # Zero-dependency Discovery Engine v1alpha REST client
 │   ├── verify_gcp_env.sh            # GCP auth, API enablement & AlphaEvolve session smoke check
