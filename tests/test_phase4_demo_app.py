@@ -23,19 +23,20 @@ class DemoAppAndServiceTest(unittest.TestCase):
     def test_frontend_app_parses_cleanly(self) -> None:
         app_path = REPO_ROOT / "frontend" / "app.py"
         self.assertTrue(app_path.is_file())
-        tree = ast.parse(app_path.read_text(encoding="utf-8"))
+        src = app_path.read_text(encoding="utf-8")
+        tree = ast.parse(src)
         fn_names = {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
         for expected in (
             "main",
-            "_render_slot_tab",
-            "_render_stand_tab",
-            "_render_pure_llm_vs_ae_tab",
-            "_render_verifiers_panel",
+            "_render_stand_control_tower",
+            "_render_slot_control_tower",
+            "_show_verifiers_dialog",
         ):
             self.assertIn(expected, fn_names)
-        # Tabs 4 and 5 intentionally removed for focused 2-tab decoupled demos
-        self.assertNotIn("_render_discovery_tab", fn_names)
-        self.assertNotIn("_render_portability_tab", fn_names)
+        # Single-page Control Tower: no tabs, no "Demo 1" title, no code diff viewer
+        self.assertNotIn("st.tabs", src)
+        self.assertNotIn("Demo 1", src)
+        self.assertNotIn("diff_patch", src)
 
     def test_slot_comparison_hero_and_weather_override(self) -> None:
         res = demo_service.run_slot_comparison("SLOT_HERO_01")
