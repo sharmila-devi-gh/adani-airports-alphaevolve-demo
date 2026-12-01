@@ -27,7 +27,7 @@ from backend import demo_service
 from domain.schemas import format_hhmm
 
 st.set_page_config(
-    page_title="Adani Airports — Stand & Gate Disruption Recovery",
+    page_title="Adani Airports — Stand Disruption Recovery",
     page_icon="✈️",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -302,7 +302,7 @@ def _show_verifiers_dialog() -> None:
     st.markdown("#### Tier 3 — Multi-Objective Business Quality & Anti-Overfitting (0–100)")
     st.markdown(
         "- Scored **only** after 100% pass on Tiers 1 & 2 across all 3 Pareto options.\n"
-        "- Optimizes **Contact-Stand Share**, **Gate Stability** (fewest late swaps), **Weather Delay Buffer & Tows**, "
+        "- Optimizes **Contact-Stand Share**, **Stand Stability** (fewest late swaps), **Weather Delay Buffer & Tows**, "
         "**Short-Connect & VIP Protection**, and **Pareto Diversity**.\n"
         "- Evolved on **14 training scenarios** and verified on **5 unseen held-out scenarios** + Hero (`0` raw data bytes egressed)."
     )
@@ -521,7 +521,7 @@ def _render_stand_control_tower() -> None:
         fig_pre = _build_stand_gantt(
             pre_run_stand_res,
             pre_run_plan_dict,
-            "Stand & Gate Gantt — Disrupted Baseline (Unresolved Hard Conflicts)",
+            "Stand Gantt — Disrupted Baseline (Unresolved Hard Conflicts)",
             base_viol_ids,
         )
         st.plotly_chart(fig_pre, use_container_width=True)
@@ -682,7 +682,7 @@ def _render_stand_control_tower() -> None:
             st.dataframe(pd.DataFrame(v_list), use_container_width=True, hide_index=True)
 
     # ── STEP 3: Choose Recovery Strategy & Inspect Live Gantt ───────────────
-    _step_header(3, "Choose Recovery Strategy & Inspect Live Stand & Gate Gantt")
+    _step_header(3, "Choose Recovery Strategy & Inspect Live Stand Gantt")
 
     pure_llm_pill = (
         "Pure LLM (Passed)"
@@ -715,7 +715,7 @@ def _render_stand_control_tower() -> None:
             "stand_strategy_choice",
         )
         source_key, policy_key = "evolved", strategy_map[selected_strategy]
-        gantt_title = f"Stand & Gate Gantt — AlphaEvolve · {selected_strategy}"
+        gantt_title = f"Stand Gantt — AlphaEvolve · {selected_strategy}"
     else:
         selected_strategy = st.session_state.get("stand_strategy_choice", "Option A: Max Contact")
         if selected_strategy not in strategy_map:
@@ -726,7 +726,7 @@ def _render_stand_control_tower() -> None:
             source_key, policy_key = "gen0", "max_contact"
         else:
             source_key, policy_key = "pure_llm", "pure_llm"
-        gantt_title = f"Stand & Gate Gantt — {selected_engine}"
+        gantt_title = f"Stand Gantt — {selected_engine}"
 
     if source_key == "disrupted":
         active_obj = disrupted
@@ -881,12 +881,12 @@ def _render_stand_control_tower() -> None:
 
 
 def main() -> None:
-    # Clean white Control Tower header (Stand & Gate Disruption Recovery only)
+    # Clean white Control Tower header (Stand Disruption Recovery only)
     hdr_l, hdr_r = st.columns([5.5, 1.0])
     with hdr_l:
         st.markdown(
             '<div class="eyebrow">GOOGLE CLOUD · ALPHAEVOLVE LIVE CONTROL TOWER</div>'
-            '<div class="page-title">✈️ Adani Airports — Stand & Gate Disruption Recovery</div>',
+            '<div class="page-title">✈️ Adani Airports — Stand Disruption Recovery</div>',
             unsafe_allow_html=True,
         )
     with hdr_r:
