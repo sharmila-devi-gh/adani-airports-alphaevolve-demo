@@ -395,7 +395,7 @@ def _build_stand_gantt(
     ]
     color_map = {
         "Hard Safety Conflict": "#dc2626",
-        "AOG Blocked (Out of Service)": "#fecaca",
+        "AOG Blocked (Out of Service)": "#ede9fe",
         "Locked (On-Blocks)": "#475569",
         "VIP Charter / Priority": "#f59e0b",
         "International (INT)": "#2563eb",
@@ -418,9 +418,9 @@ def _build_stand_gantt(
     fig.update_traces(textposition="inside", insidetextanchor="middle", textfont_size=10)
     fig.update_traces(
         selector={"name": "AOG Blocked (Out of Service)"},
-        marker_line_color="#dc2626",
+        marker_line_color="#7c3aed",
         marker_line_width=1.5,
-        textfont_color="#991b1b",
+        textfont_color="#5b21b6",
     )
 
     trig_dt = _min_to_dt(sc["trigger_time_min"])
