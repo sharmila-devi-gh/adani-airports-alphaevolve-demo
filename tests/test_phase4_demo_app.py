@@ -29,14 +29,15 @@ class DemoAppAndServiceTest(unittest.TestCase):
         for expected in (
             "main",
             "_render_stand_control_tower",
-            "_render_slot_control_tower",
             "_show_verifiers_dialog",
         ):
             self.assertIn(expected, fn_names)
-        # Single-page Control Tower: no tabs, no "Demo 1" title, no code diff viewer
+        # Single-page Stand & Gate Control Tower: no tabs, no Wave-1 UI, no "Demo 1", no code diff viewer
         self.assertNotIn("st.tabs", src)
         self.assertNotIn("Demo 1", src)
         self.assertNotIn("diff_patch", src)
+        self.assertNotIn("Wave-1", src)
+        self.assertNotIn("_render_slot_control_tower", src)
 
     def test_slot_comparison_hero_and_weather_override(self) -> None:
         res = demo_service.run_slot_comparison("SLOT_HERO_01")

@@ -82,6 +82,26 @@ st.markdown(
       }
       .approach-card-llm { border-top: 3px solid #dc2626; }
       .approach-card-ae  { border-top: 3px solid #1a73e8; }
+      .placeholder-card {
+        background: #fafbfd;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 1.35rem 1.5rem;
+        min-height: 112px;
+      }
+      .placeholder-eyebrow {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        text-transform: uppercase;
+        margin-bottom: 0.45rem;
+      }
+      .placeholder-title {
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
       .approach-eyebrow {
         font-size: 0.72rem;
         font-weight: 700;
@@ -216,79 +236,35 @@ def _render_gate_pills(validation: Dict[str, Any]) -> str:
 
 
 @st.dialog("8-Gate Ramp Safety & 3-Tier Verifier Architecture", width="large")
-def _show_verifiers_dialog(exp_key: str) -> None:
+def _show_verifiers_dialog() -> None:
     st.caption(
         "Every candidate from AlphaEvolve — and every Pure LLM output — is audited locally by the exact same "
         "3-tier deterministic verifier inside an isolated sandbox. Any Tier 1 or Tier 2 breach = DISQUALIFIED."
     )
-    if exp_key == "stand_gate_optimizer":
-        st.markdown("#### Tier 1 — 8 Hard Physical Ramp Safety Gates (Zero Tolerance)")
-        st.markdown(
-            "1. **G1 Scope & Gate Match:** Every flight assigned once to a valid stand & matching terminal gate.\n"
-            "2. **G2 Locked Flights:** Already-parked (on-blocks) planes are never moved.\n"
-            "3. **G3 AOG / Blocked Stands:** Zero overlap with out-of-service maintenance bays (`S14/S14A/S14B`).\n"
-            "4. **G4 ICAO Wingspan Fit:** Plane size (`B/C/E/F`) fits within the stand's max wingspan.\n"
-            "5. **G5 Dom/Int Security:** Domestic vs. International segregation (`DOM` / `INT` / `SWING`).\n"
-            "6. **G6 Overlap & Buffers:** Zero overlapping aircraft + mandatory `15m`/`20m` turnaround & `25m` SWING sweep buffers.\n"
-            "7. **G7 MARS Locks:** Mutually exclusive widebody vs. twin-narrowbody bays respect `10m` MARS lock buffer.\n"
-            "8. **G8 Split-Stay Tows:** Distinct valid tow destination and legal tow window."
-        )
-        st.markdown("#### Tier 2 — Code Security, Determinism & Speed Gate")
-        st.markdown(
-            "- **AST Static Guard:** Pure deterministic Python stdlib only (blocks `random`, `os`, `sys`, `time`, `eval`, `exec`, `getattr`, file/network I/O).\n"
-            "- **Immutable Boundary:** Zero edits permitted outside `# EVOLVE-BLOCK`.\n"
-            "- **Determinism & Speed:** Double-run check guarantees identical results; hard `p95 <= 500 ms` budget."
-        )
-        st.markdown("#### Tier 3 — Multi-Objective Business Quality & Anti-Overfitting (0–100)")
-        st.markdown(
-            "- Scored **only** after 100% pass on Tiers 1 & 2 across all 3 Pareto options.\n"
-            "- Optimizes **Contact-Stand Share**, **Gate Stability** (fewest late swaps), **Weather Delay Buffer & Tows**, "
-            "**Short-Connect & VIP Protection**, and **Pareto Diversity**.\n"
-            "- Evolved on **14 training scenarios** and verified on **5 unseen held-out scenarios** + Hero (`0` raw data bytes egressed)."
-        )
-    else:
-        st.markdown("#### Tier 1 — 8 Hard Slot Capacity & Safety Gates (Zero Tolerance)")
-        st.markdown(
-            "1. Completeness (`APPROVED` / `SHIFTED` / `REJECTED`)  \n"
-            "2. Turnaround duration & max acceptable shift bounds  \n"
-            "3. Zero movements inside airport curfew windows  \n"
-            "4. Hourly (60m) & rolling 15-min runway movement caps  \n"
-            "5. Wake-turbulence separation (`2m` Heavy→Light, `1m` standard)  \n"
-            "6. Hourly Domestic & International terminal passenger caps  \n"
-            "7. Physical apron & MARS simultaneous bay envelope  \n"
-            "8. Individual feasibility of every ranked Top-3 alternative"
-        )
-        st.markdown("#### Tier 2 — Code Security, Determinism & Speed Gate")
-        st.markdown(
-            "- **AST Static Guard:** Pure deterministic Python stdlib only (blocks `random`, `os`, `sys`, `time`, `eval`, `exec`, `getattr`, file/network I/O).\n"
-            "- **Immutable Boundary:** Zero edits permitted outside `# EVOLVE-BLOCK`.\n"
-            "- **Determinism & Speed:** Double-run check guarantees identical results; hard `p95 <= 500 ms` budget."
-        )
-        st.markdown("#### Tier 3 — Slot Composite Quality Score (0–100)")
-        st.markdown(
-            "- `40%` Priority-Weighted Acceptance · `25%` Schedule Displacement Efficiency · "
-            "`20%` Apron & MARS Headroom · `15%` Top-3 Workable Alternative Diversity."
-        )
-
-
-def _render_sidebar() -> str:
-    st.sidebar.title("✈️ AAHL Control Tower")
-    demo_choices = {
-        "Stand & Gate Disruption Recovery (Primary)": "stand_gate_optimizer",
-        "Wave-1 Slot Feasibility (Standalone)": "slot_optimizer",
-    }
-    selected_label = st.sidebar.radio("Active Use Case", list(demo_choices.keys()), index=0)
-    selected_demo = demo_choices[selected_label]
-
-    st.sidebar.divider()
-    if st.sidebar.button("🔄 Reload Live Artifacts", use_container_width=True):
-        st.cache_data.clear()
-        st.rerun()
-
-    st.sidebar.caption(
-        "Illustrative synthetic NMIA/CSMIA replay scenarios. Real airport baselines are captured in Days 1–30."
+    st.markdown("#### Tier 1 — 8 Hard Physical Ramp Safety Gates (Zero Tolerance)")
+    st.markdown(
+        "1. **G1 Scope & Gate Match:** Every flight assigned once to a valid stand & matching terminal gate.\n"
+        "2. **G2 Locked Flights:** Already-parked (on-blocks) planes are never moved.\n"
+        "3. **G3 AOG / Blocked Stands:** Zero overlap with out-of-service maintenance bays (`S14/S14A/S14B`).\n"
+        "4. **G4 ICAO Wingspan Fit:** Plane size (`B/C/E/F`) fits within the stand's max wingspan.\n"
+        "5. **G5 Dom/Int Security:** Domestic vs. International segregation (`DOM` / `INT` / `SWING`).\n"
+        "6. **G6 Overlap & Buffers:** Zero overlapping aircraft + mandatory `15m`/`20m` turnaround & `25m` SWING sweep buffers.\n"
+        "7. **G7 MARS Locks:** Mutually exclusive widebody vs. twin-narrowbody bays respect `10m` MARS lock buffer.\n"
+        "8. **G8 Split-Stay Tows:** Distinct valid tow destination and legal tow window."
     )
-    return selected_demo
+    st.markdown("#### Tier 2 — Code Security, Determinism & Speed Gate")
+    st.markdown(
+        "- **AST Static Guard:** Pure deterministic Python stdlib only (blocks `random`, `os`, `sys`, `time`, `eval`, `exec`, `getattr`, file/network I/O).\n"
+        "- **Immutable Boundary:** Zero edits permitted outside `# EVOLVE-BLOCK`.\n"
+        "- **Determinism & Speed:** Double-run check guarantees identical results; hard `p95 <= 500 ms` budget."
+    )
+    st.markdown("#### Tier 3 — Multi-Objective Business Quality & Anti-Overfitting (0–100)")
+    st.markdown(
+        "- Scored **only** after 100% pass on Tiers 1 & 2 across all 3 Pareto options.\n"
+        "- Optimizes **Contact-Stand Share**, **Gate Stability** (fewest late swaps), **Weather Delay Buffer & Tows**, "
+        "**Short-Connect & VIP Protection**, and **Pareto Diversity**.\n"
+        "- Evolved on **14 training scenarios** and verified on **5 unseen held-out scenarios** + Hero (`0` raw data bytes egressed)."
+    )
 
 
 def _build_stand_gantt(
@@ -432,16 +408,25 @@ def _render_stand_control_tower() -> None:
     scenarios = demo_service.list_stand_scenarios()
     hero_sc = next((s for s in scenarios if s.scenario_id == "STAND_HERO_01"), scenarios[0])
     selected_id = hero_sc.scenario_id
+    sc_dict = hero_sc.to_dict()
 
-    if "live_stand_res" not in st.session_state:
-        st.session_state["live_stand_res"] = demo_service.run_stand_comparison(selected_id)
-    res = st.session_state["live_stand_res"]
-    sc = res["scenario"]
-    disrupted = res["disrupted_baseline"]
-    gen0 = res["gen0"]
-    evolved = res["evolved"]
-    pure_llm = res.get("pure_llm")
-    pure_llm_model = pure_llm.get("model", "gemini-3.8-flash") if pure_llm else "gemini-3.8-flash"
+    # Compute baseline conflict count quickly for Step 1 header without revealing solver outputs
+    res = st.session_state.get("live_stand_res")
+    if res is not None:
+        base_conflicts = res["disrupted_baseline"]["validation"]["hard_violation_count"]
+    else:
+        from domain.schemas import StandAssignment, StandPlan, load_airport_config
+        from domain.validators import validate_stand_plan
+
+        _cfg = load_airport_config(hero_sc.airport_code)
+        _base_plan = StandPlan(
+            scenario_id=hero_sc.scenario_id,
+            policy_name="disrupted_baseline",
+            assignments=tuple(
+                StandAssignment(f.flight_id, f.baseline_stand_id, f.baseline_gate_id) for f in hero_sc.flights
+            ),
+        )
+        base_conflicts = validate_stand_plan(_cfg, hero_sc, _base_plan).hard_violation_count
 
     # ── STEP 1: Active Airport Disruption Scenario ──────────────────────────
     _step_header(1, "Active Airport Disruption Scenario")
@@ -450,19 +435,19 @@ def _render_stand_control_tower() -> None:
         <div class="scenario-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
             <div>
-              <div style="font-size:1.08rem; font-weight:700; color:#0f172a;">{sc['title']}</div>
+              <div style="font-size:1.08rem; font-weight:700; color:#0f172a;">{sc_dict['title']}</div>
             </div>
             <div style="text-align:right; font-size:0.82rem; color:#475569;">
               Site: <b>Navi Mumbai International Airport (NMIA)</b><br/>
-              Trigger: <b>{format_hhmm(sc['trigger_time_min'])} IST · {len(sc['flights'])} Flights · 22 Stands · {disrupted['validation']['hard_violation_count']} Baseline Conflicts</b>
+              Trigger: <b>{format_hhmm(sc_dict['trigger_time_min'])} IST · {len(sc_dict['flights'])} Flights · 22 Stands · {base_conflicts} Baseline Conflicts</b>
             </div>
           </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    if sc.get("events"):
-        with st.expander(f"⚡ View {len(sc['events'])} Live Disruption Triggers (Fog, Tail Swap, AOG Stand Block & Short-Connects)", expanded=False):
+    if sc_dict.get("events"):
+        with st.expander(f"⚡ View {len(sc_dict['events'])} Live Disruption Triggers (Fog, Tail Swap, AOG Stand Block & Short-Connects)", expanded=False):
             ev_df = pd.DataFrame(
                 [
                     {
@@ -472,7 +457,7 @@ def _render_stand_control_tower() -> None:
                         "Target": e["target_id"],
                         "Summary": e["summary"],
                     }
-                    for e in sc["events"]
+                    for e in sc_dict["events"]
                 ]
             )
             st.dataframe(ev_df, use_container_width=True, hide_index=True)
@@ -484,14 +469,14 @@ def _render_stand_control_tower() -> None:
     with h_right:
         st.markdown("<div style='height:0.85rem'></div>", unsafe_allow_html=True)
         if st.button("ℹ️ 8-Gate Ramp Verifier", use_container_width=True):
-            _show_verifiers_dialog("stand_gate_optimizer")
+            _show_verifiers_dialog()
 
-    run_col, meta_col = st.columns([0.65, 3.8])
+    run_col, meta_col = st.columns([0.55, 3.9])
     with run_col:
         run_clicked = st.button("Run", use_container_width=True)
     with meta_col:
-        rm_prev = res.get("run_meta")
-        if rm_prev:
+        if res is not None and res.get("run_meta"):
+            rm_prev = res["run_meta"]
             st.caption(
                 f"Live run completed at `{rm_prev['ran_at_utc']}` "
                 f"(`{rm_prev['model']}` live={'YES' if rm_prev['live_gemini_ok'] else 'cached fallback'})"
@@ -513,6 +498,39 @@ def _render_stand_control_tower() -> None:
             status.update(label=f"Live Head-to-Head Complete (AlphaEvolve {ae_ms_live:.1f} ms)", state="complete", expanded=False)
         st.session_state["live_stand_res"] = live_res
         st.rerun()
+
+    # Before "Run" is clicked: show clean dashed placeholder cards only (no results yet!)
+    if res is None:
+        st.markdown("<div style='height:0.35rem'></div>", unsafe_allow_html=True)
+        ph_l, ph_r = st.columns(2)
+        with ph_l:
+            st.markdown(
+                """
+                <div class="placeholder-card">
+                  <div class="placeholder-eyebrow">APPROACH 01 · STANDARD GENAI</div>
+                  <div class="placeholder-title">Pure LLM</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with ph_r:
+            st.markdown(
+                """
+                <div class="placeholder-card">
+                  <div class="placeholder-eyebrow">APPROACH 02 · GOOGLE CLOUD ALPHAEVOLVE</div>
+                  <div class="placeholder-title">AlphaEvolve Deterministic Solver</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        return
+
+    sc = res["scenario"]
+    disrupted = res["disrupted_baseline"]
+    gen0 = res["gen0"]
+    evolved = res["evolved"]
+    pure_llm = res.get("pure_llm")
+    pure_llm_model = pure_llm.get("model", "gemini-3.8-flash") if pure_llm else "gemini-3.8-flash"
 
     # Status summary strips (matching reference UI)
     best_contact = evolved["policies"]["max_contact"]["kpis"]["contact_stand_share_pct"]
@@ -770,81 +788,13 @@ def _render_stand_control_tower() -> None:
         st.dataframe(pd.DataFrame(st.session_state.audit_trail), use_container_width=True, hide_index=True)
 
 
-def _render_slot_control_tower() -> None:
-    scenarios = demo_service.list_slot_scenarios()
-    base_sc = next((s for s in scenarios if s.scenario_id == "SLOT_HERO_01"), scenarios[0])
-
-    h_left, h_right = st.columns([3.4, 1.0])
-    with h_left:
-        _step_header(1, f"Wave-1 Slot Feasibility Scenario: {base_sc.title}")
-    with h_right:
-        st.markdown("<div style='height:0.85rem'></div>", unsafe_allow_html=True)
-        if st.button("ℹ️ 8-Gate Slot Verifier", use_container_width=True):
-            _show_verifiers_dialog("slot_optimizer")
-
-    wx_factor = st.slider(
-        "Weather Runway Capacity Factor",
-        min_value=0.75,
-        max_value=1.00,
-        value=float(base_sc.weather_capacity_factor),
-        step=0.05,
-    )
-    res = demo_service.run_slot_comparison(base_sc.scenario_id, weather_override=wx_factor)
-    g0 = res["gen0"]
-    ev = res["evolved"]
-
-    k1, k2, k3, k4, k5 = st.columns(5)
-    k1.metric("Composite Score", f"{ev['metrics']['slot_composite_score']:.1f} / 100", f"{ev['metrics']['slot_composite_score'] - g0['metrics']['slot_composite_score']:+.1f} vs Before AE")
-    k2.metric("Weighted Acceptance", f"{ev['metrics']['weighted_acceptance_rate']:.1f}%", f"{ev['counts']['accepted']}/{ev['counts']['total']} requests")
-    k3.metric("Apron/MARS Headroom", f"{ev['metrics']['apron_mars_headroom_score']:.1f}%")
-    k4.metric("Top-3 Alt Diversity", f"{ev['metrics']['alternative_diversity_score']:.1f}%")
-    k5.metric("Safety & Speed", f"{'8/8 PASS' if ev['validation']['is_valid'] else 'FAIL'} · {ev['latency_ms']:.1f} ms")
-
-    df_t_g0 = pd.DataFrame(g0["timeline"])
-    df_t_ev = pd.DataFrame(ev["timeline"])
-    fig_rwy = go.Figure()
-    fig_rwy.add_trace(go.Bar(x=df_t_g0["time_label"], y=df_t_g0["movements_15m"], name="Before AlphaEvolve", marker_color="#94a3b8"))
-    fig_rwy.add_trace(go.Bar(x=df_t_ev["time_label"], y=df_t_ev["movements_15m"], name="AlphaEvolve Slot Plan", marker_color="#0ea5e9"))
-    fig_rwy.add_trace(go.Scatter(x=df_t_ev["time_label"], y=df_t_ev["cap_15m"], name="15-Min Declared Cap", line=dict(color="#ef4444", width=2.5, dash="dash")))
-    fig_rwy.update_layout(title="15-Minute Rolling Runway Movements vs. Declared Cap", barmode="group", height=320, margin=dict(l=20, r=20, t=45, b=30))
-    st.plotly_chart(fig_rwy, use_container_width=True)
-
-    req_map = {r["request_id"]: r for r in res["scenario"]["incoming_requests"]}
-    g0_dec = {d["request_id"]: d for d in g0["plan"]["decisions"]}
-    ev_dec = {d["request_id"]: d for d in ev["plan"]["decisions"]}
-    rows = [
-        {
-            "Request": f"{rid} ({r['flight_no_arr']}/{r['flight_no_dep']})",
-            "Type": f"{r['icao_code']} · {r['sector']}",
-            "Requested": f"{format_hhmm(r['requested_arr_min'])}–{format_hhmm(r['requested_dep_min'])}",
-            "Before AE": g0_dec[rid]["status"],
-            "AlphaEvolve": ev_dec[rid]["status"],
-            "Assigned": (
-                f"{format_hhmm(ev_dec[rid]['assigned_arr_min'])}–{format_hhmm(ev_dec[rid]['assigned_dep_min'])}"
-                if ev_dec[rid]["assigned_arr_min"] is not None
-                else "—"
-            ),
-            "Top-3 Alts": len(ev_dec[rid]["alternatives"]),
-        }
-        for rid, r in req_map.items()
-    ]
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
-
-
 def main() -> None:
-    selected_demo = _render_sidebar()
-
-    # Clean white Control Tower header
+    # Clean white Control Tower header (Stand & Gate Disruption Recovery only)
     hdr_l, hdr_r = st.columns([5.5, 1.0])
     with hdr_l:
-        title_txt = (
-            "✈️ Adani Airports — Stand & Gate Disruption Recovery"
-            if selected_demo == "stand_gate_optimizer"
-            else "✈️ Adani Airports — Wave-1 Slot Feasibility Optimization"
-        )
         st.markdown(
-            f'<div class="eyebrow">GOOGLE CLOUD · ALPHAEVOLVE LIVE CONTROL TOWER</div>'
-            f'<div class="page-title">{title_txt}</div>',
+            '<div class="eyebrow">GOOGLE CLOUD · ALPHAEVOLVE LIVE CONTROL TOWER</div>'
+            '<div class="page-title">✈️ Adani Airports — Stand & Gate Disruption Recovery</div>',
             unsafe_allow_html=True,
         )
     with hdr_r:
@@ -854,10 +804,7 @@ def main() -> None:
             st.cache_data.clear()
             st.rerun()
 
-    if selected_demo == "stand_gate_optimizer":
-        _render_stand_control_tower()
-    else:
-        _render_slot_control_tower()
+    _render_stand_control_tower()
 
 
 if __name__ == "__main__":
