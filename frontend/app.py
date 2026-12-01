@@ -18,6 +18,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -25,6 +26,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from backend import demo_service
 from domain.schemas import format_hhmm
+from frontend.cxo_theatre import build_cxo_theatre_html
 
 st.set_page_config(
     page_title="Adani Airports — Stand Disruption Recovery",
@@ -880,15 +882,53 @@ def _render_stand_control_tower() -> None:
         st.dataframe(pd.DataFrame(st.session_state.audit_trail), use_container_width=True, hide_index=True)
 
 
+def _render_cxo_animation_mode() -> None:
+    """Render the single-viewport 60fps CXO Presentation Theatre (2D Apron Map + Flight-Glide Gantt)."""
+    selected_id = "STAND_HERO_01"
+    cxo_res = st.session_state.get("live_stand_res")
+    if cxo_res is None:
+        cxo_res = demo_service.run_stand_comparison(selected_id)
+
+    bar_l, bar_m, bar_r = st.columns([3.5, 1.25, 1.15])
+    with bar_l:
+        sc = cxo_res["scenario"]
+        rm = cxo_res.get("run_meta")
+        live_tag = (
+            f" · Live Gemini run `{rm['ran_at_utc']}`"
+            if (rm and rm.get("live_gemini_ok"))
+            else " · Live AlphaEvolve + Verified Gemini Artifact"
+        )
+        st.caption(
+            f"**{sc['title']}** · Navi Mumbai International Airport (NMIA) · "
+            f"{len(sc['flights'])} Flights · 22 Stands{live_tag}"
+        )
+    with bar_m:
+        if st.button("⚡ Re-Run Live Gemini", use_container_width=True):
+            with st.status("Running Live Vertex AI Gemini vs. AlphaEvolve...", expanded=False) as status:
+                live_res = demo_service.run_live_stand_head_to_head(selected_id)
+                st.session_state["live_stand_res"] = live_res
+                status.update(label="Live Head-to-Head Refreshed", state="complete")
+            st.rerun()
+    with bar_r:
+        if st.button("ℹ️ 8-Gate Ramp Verifier", key="cxo_verifier_btn", use_container_width=True):
+            _show_verifiers_dialog()
+
+    theatre_html = build_cxo_theatre_html(cxo_res)
+    components.html(theatre_html, height=795, scrolling=True)
+
+
 def main() -> None:
     # Clean white Control Tower header (Stand Disruption Recovery only)
-    hdr_l, hdr_r = st.columns([5.5, 1.0])
+    hdr_l, hdr_m, hdr_r = st.columns([4.15, 1.55, 0.8])
     with hdr_l:
         st.markdown(
             '<div class="eyebrow">GOOGLE CLOUD · ALPHAEVOLVE LIVE CONTROL TOWER</div>'
             '<div class="page-title">✈️ Adani Airports — Stand Disruption Recovery</div>',
             unsafe_allow_html=True,
         )
+    with hdr_m:
+        st.markdown("<div style='height:0.85rem'></div>", unsafe_allow_html=True)
+        cxo_mode = st.toggle("🎬 CXO Animation Mode", key="cxo_animation_mode", value=False)
     with hdr_r:
         st.markdown("<div style='height:0.65rem'></div>", unsafe_allow_html=True)
         if st.button("Reset", use_container_width=True):
@@ -896,7 +936,10 @@ def main() -> None:
             st.cache_data.clear()
             st.rerun()
 
-    _render_stand_control_tower()
+    if cxo_mode:
+        _render_cxo_animation_mode()
+    else:
+        _render_stand_control_tower()
 
 
 if __name__ == "__main__":
