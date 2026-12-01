@@ -82,7 +82,7 @@ streamlit run frontend/app.py --server.port 8501 --server.address 0.0.0.0
 
 ### STEP 2 — Live Head-to-Head: Pure GenAI vs. AlphaEvolve + Verifiers `(2:00 – 4:30)`
 - **Screen:** Scroll to **`STEP 2 — Run Live Head-to-Head: Pure GenAI vs. AlphaEvolve`**.
-- **Click (Optional live proof):** Click **`Run Live Solve`** so the audience sees AlphaEvolve execute instantaneously (`~6 ms`).
+- **Click (Live Proof):** Click **`Run`** so the audience watches **live Vertex AI `gemini-3.8-flash`** (~4s) AND **live AlphaEvolve** (`~6 ms`) execute head-to-head right in front of them!
 - **Point to the Two Status Strips & Side-by-Side Cards (`APPROACH 01 — STANDARD GENAI` vs. `APPROACH 02 — GOOGLE CLOUD ALPHAEVOLVE`):**
   - **Say:**
     > *"Now to the question every executive asks: **Why can't we just send this flight schedule to Gemini and ask the LLM to assign the gates?** Look at the real live head-to-head using the exact same **`gemini-3.8-flash`** model:*
@@ -99,8 +99,8 @@ streamlit run frontend/app.py --server.port 8501 --server.address 0.0.0.0
 - **Click 2 (Verifiers Button — Crucial Moment!):** Click the **`ℹ️ 8-Gate Ramp Verifier`** button on the top-right of `STEP 2` to open the clean modal dialog:
   - **Say:**
     > *"You might ask: **How do we guarantee AlphaEvolve never hallucinates or cheats?** Every candidate algorithm during evolution — and every plan at runtime — passes through our **3-Tier Deterministic Verifier**:*
-    > - ***Tier 1 (Code Security, Determinism & Speed):** Uses an **Abstract Syntax Tree (AST)** static guard to allow pure deterministic Python only (blocking randomness, file/network access, and tampering), double-runs to guarantee determinism, and enforces a hard `< 500 ms` speed cap.*
-    > - ***Tier 2 (8 Hard Physical Ramp Safety Gates — Zero Tolerance):** Checks every single flight for: **(G1)** valid stand & matching terminal gate, **(G2)** already-parked locked aircraft never moved, **(G3)** zero overlap with **AOG (Aircraft on Ground)** blocked bays, **(G4)** **ICAO wingspan** size fit, **(G5)** **Domestic vs. International** security segregation, **(G6)** zero overlaps plus mandatory **15–20 minute turnaround** and **25-minute Swing gate security sweep** buffers, **(G7)** **MARS (Multi-Aircraft Ramp System)** widebody vs. twin-narrowbody lock buffers, and **(G8)** legal **split-stay tow** timing. **One single violation anywhere = immediate disqualification.***
+    > - ***Tier 1 (8 Hard Physical Ramp Safety Gates — Zero Tolerance):** Checks every single flight for: **(G1)** valid stand & matching terminal gate, **(G2)** already-parked locked aircraft never moved, **(G3)** zero overlap with **AOG (Aircraft on Ground)** blocked bays, **(G4)** **ICAO wingspan** size fit, **(G5)** **Domestic vs. International** security segregation, **(G6)** zero overlaps plus mandatory **15–20 minute turnaround** and **25-minute Swing gate security sweep** buffers, **(G7)** **MARS (Multi-Aircraft Ramp System)** widebody vs. twin-narrowbody lock buffers, and **(G8)** legal **split-stay tow** timing. **One single violation anywhere = immediate disqualification.***
+    > - ***Tier 2 (Code Security, Determinism & Speed):** Uses an **Abstract Syntax Tree (AST)** static guard to allow pure deterministic Python only (blocking randomness, file/network access, and tampering), double-runs to guarantee determinism, and enforces a hard `< 500 ms` speed cap.*
     > - ***Tier 3 (Business Quality & Generalization Score, 0–100):** Only algorithms passing Tiers 1 & 2 at 100% get scored on jetbridge passenger share, gate stability, fog delay cushions, short-connect/VIP protection, and trade-off diversity. We evolve on **14 training scenarios** and verify on **5 completely unseen held-out scenarios** — achieving a **+24 point jump** on unseen disruptions with **zero raw flight data leaving the airport VPC**."*
   - Close the modal dialog.
 

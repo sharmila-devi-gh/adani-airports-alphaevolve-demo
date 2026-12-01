@@ -536,6 +536,52 @@ def run_stand_comparison(
     }
 
 
+def run_live_stand_head_to_head(
+    scenario_id: str = "STAND_HERO_01",
+    project_id: Optional[str] = None,
+    location: str = "global",
+    model: str = "gemini-3.8-flash",
+    scenarios_root: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Execute live Vertex AI Pure Gemini + live AlphaEvolve solver & 8-gate safety verifier."""
+    import os
+    import sys as _sys
+
+    scripts_dir = str(REPO_ROOT / "scripts")
+    if scripts_dir not in _sys.path:
+        _sys.path.insert(0, scripts_dir)
+
+    proj = project_id or os.environ.get("GCP_PROJECT_ID", "sd-proj-382223")
+    live_gemini_ok = False
+    live_gemini_error: Optional[str] = None
+    fresh_llm: Optional[Dict[str, Any]] = None
+
+    try:
+        import run_pure_llm_baseline as pllm
+
+        fresh_llm = pllm.run_direct_hero_schedule_probe(
+            project_id=proj,
+            location=location,
+            model=model,
+            dry_run=False,
+        )
+        live_gemini_ok = True
+    except Exception as exc:
+        live_gemini_error = f"{type(exc).__name__}: {str(exc)[:180]}"
+
+    result = run_stand_comparison(scenario_id, scenarios_root=scenarios_root)
+    if fresh_llm is not None:
+        result["pure_llm"] = fresh_llm
+    result["run_meta"] = {
+        "ran_at_utc": datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
+        "live_gemini_ok": live_gemini_ok,
+        "live_gemini_error": live_gemini_error,
+        "model": model,
+        "project_id": proj,
+    }
+    return result
+
+
 def build_executive_brief(stand_result: Dict[str, Any], selected_policy: str) -> str:
     """Deterministic AOCC Duty Manager briefing explaining conflict resolution & Pareto trade-offs."""
     sc = stand_result["scenario"]

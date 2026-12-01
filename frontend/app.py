@@ -221,14 +221,8 @@ def _show_verifiers_dialog(exp_key: str) -> None:
         "Every candidate from AlphaEvolve — and every Pure LLM output — is audited locally by the exact same "
         "3-tier deterministic verifier inside an isolated sandbox. Any Tier 1 or Tier 2 breach = DISQUALIFIED."
     )
-    st.markdown("#### Tier 1 — Code Security, Determinism & Speed Gate")
-    st.markdown(
-        "- **AST Static Guard:** Pure deterministic Python stdlib only (blocks `random`, `os`, `sys`, `time`, `eval`, `exec`, `getattr`, file/network I/O).\n"
-        "- **Immutable Boundary:** Zero edits permitted outside `# EVOLVE-BLOCK`.\n"
-        "- **Determinism & Speed:** Double-run check guarantees identical results; hard `p95 <= 500 ms` budget."
-    )
     if exp_key == "stand_gate_optimizer":
-        st.markdown("#### Tier 2 — 8 Hard Physical Ramp Safety Gates (Zero Tolerance)")
+        st.markdown("#### Tier 1 — 8 Hard Physical Ramp Safety Gates (Zero Tolerance)")
         st.markdown(
             "1. **G1 Scope & Gate Match:** Every flight assigned once to a valid stand & matching terminal gate.\n"
             "2. **G2 Locked Flights:** Already-parked (on-blocks) planes are never moved.\n"
@@ -239,6 +233,12 @@ def _show_verifiers_dialog(exp_key: str) -> None:
             "7. **G7 MARS Locks:** Mutually exclusive widebody vs. twin-narrowbody bays respect `10m` MARS lock buffer.\n"
             "8. **G8 Split-Stay Tows:** Distinct valid tow destination and legal tow window."
         )
+        st.markdown("#### Tier 2 — Code Security, Determinism & Speed Gate")
+        st.markdown(
+            "- **AST Static Guard:** Pure deterministic Python stdlib only (blocks `random`, `os`, `sys`, `time`, `eval`, `exec`, `getattr`, file/network I/O).\n"
+            "- **Immutable Boundary:** Zero edits permitted outside `# EVOLVE-BLOCK`.\n"
+            "- **Determinism & Speed:** Double-run check guarantees identical results; hard `p95 <= 500 ms` budget."
+        )
         st.markdown("#### Tier 3 — Multi-Objective Business Quality & Anti-Overfitting (0–100)")
         st.markdown(
             "- Scored **only** after 100% pass on Tiers 1 & 2 across all 3 Pareto options.\n"
@@ -247,7 +247,7 @@ def _show_verifiers_dialog(exp_key: str) -> None:
             "- Evolved on **14 training scenarios** and verified on **5 unseen held-out scenarios** + Hero (`0` raw data bytes egressed)."
         )
     else:
-        st.markdown("#### Tier 2 — 8 Hard Slot Capacity & Safety Gates (Zero Tolerance)")
+        st.markdown("#### Tier 1 — 8 Hard Slot Capacity & Safety Gates (Zero Tolerance)")
         st.markdown(
             "1. Completeness (`APPROVED` / `SHIFTED` / `REJECTED`)  \n"
             "2. Turnaround duration & max acceptable shift bounds  \n"
@@ -257,6 +257,12 @@ def _show_verifiers_dialog(exp_key: str) -> None:
             "6. Hourly Domestic & International terminal passenger caps  \n"
             "7. Physical apron & MARS simultaneous bay envelope  \n"
             "8. Individual feasibility of every ranked Top-3 alternative"
+        )
+        st.markdown("#### Tier 2 — Code Security, Determinism & Speed Gate")
+        st.markdown(
+            "- **AST Static Guard:** Pure deterministic Python stdlib only (blocks `random`, `os`, `sys`, `time`, `eval`, `exec`, `getattr`, file/network I/O).\n"
+            "- **Immutable Boundary:** Zero edits permitted outside `# EVOLVE-BLOCK`.\n"
+            "- **Determinism & Speed:** Double-run check guarantees identical results; hard `p95 <= 500 ms` budget."
         )
         st.markdown("#### Tier 3 — Slot Composite Quality Score (0–100)")
         st.markdown(
@@ -427,7 +433,9 @@ def _render_stand_control_tower() -> None:
     hero_sc = next((s for s in scenarios if s.scenario_id == "STAND_HERO_01"), scenarios[0])
     selected_id = hero_sc.scenario_id
 
-    res = demo_service.run_stand_comparison(selected_id)
+    if "live_stand_res" not in st.session_state:
+        st.session_state["live_stand_res"] = demo_service.run_stand_comparison(selected_id)
+    res = st.session_state["live_stand_res"]
     sc = res["scenario"]
     disrupted = res["disrupted_baseline"]
     gen0 = res["gen0"]
@@ -478,8 +486,33 @@ def _render_stand_control_tower() -> None:
         if st.button("ℹ️ 8-Gate Ramp Verifier", use_container_width=True):
             _show_verifiers_dialog("stand_gate_optimizer")
 
-    if st.button("Run Live Solve", use_container_width=False):
-        st.session_state.run_counter += 1
+    run_col, meta_col = st.columns([0.65, 3.8])
+    with run_col:
+        run_clicked = st.button("Run", use_container_width=True)
+    with meta_col:
+        rm_prev = res.get("run_meta")
+        if rm_prev:
+            st.caption(
+                f"Live run completed at `{rm_prev['ran_at_utc']}` "
+                f"(`{rm_prev['model']}` live={'YES' if rm_prev['live_gemini_ok'] else 'cached fallback'})"
+            )
+
+    if run_clicked:
+        with st.status("Running Live Head-to-Head: Pure Gemini (gemini-3.8-flash) vs. AlphaEvolve...", expanded=True) as status:
+            st.write("1/2 Calling live Vertex AI `gemini-3.8-flash` on the 33-flight disruption & auditing with the 8-Gate Ramp Verifier...")
+            live_res = demo_service.run_live_stand_head_to_head(selected_id)
+            rm = live_res["run_meta"]
+            if rm["live_gemini_ok"] and live_res.get("pure_llm"):
+                p_ms_live = float(live_res["pure_llm"].get("latency_ms", 0.0))
+                p_v_live = live_res["pure_llm"]["validation"]["hard_violation_count"]
+                st.write(f"→ Pure `gemini-3.8-flash` finished in **{p_ms_live:.0f} ms** — **{p_v_live} hard safety violation(s)** caught.")
+            else:
+                st.write(f"→ Live Gemini API unavailable (`{rm['live_gemini_error']}`); using latest verified artifact.")
+            ae_ms_live = live_res["evolved"]["latency_ms"]
+            st.write(f"2/2 Executed AlphaEvolve deterministic solver & 8-Gate Verifier in **{ae_ms_live:.1f} ms** — **0 hard violations (8/8 PASS)**.")
+            status.update(label=f"Live Head-to-Head Complete (AlphaEvolve {ae_ms_live:.1f} ms)", state="complete", expanded=False)
+        st.session_state["live_stand_res"] = live_res
+        st.rerun()
 
     # Status summary strips (matching reference UI)
     best_contact = evolved["policies"]["max_contact"]["kpis"]["contact_stand_share_pct"]

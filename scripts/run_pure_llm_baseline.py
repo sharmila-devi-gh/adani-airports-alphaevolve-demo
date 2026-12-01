@@ -44,6 +44,19 @@ from experiments.stand_gate_optimizer import evaluator as stand_eval
 from experiments.stand_gate_optimizer.solver import compute_plan_kpis
 
 
+def _get_vertex_access_token() -> str:
+    """Acquire OAuth2 bearer token from env/gcloud ADC, falling back to Cloud Run/GCE metadata."""
+    try:
+        return get_gcp_access_token()
+    except Exception:
+        meta_req = urllib.request.Request(
+            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+            headers={"Metadata-Flavor": "Google"},
+        )
+        with urllib.request.urlopen(meta_req, timeout=5) as resp:
+            return str(json.loads(resp.read().decode("utf-8"))["access_token"])
+
+
 def call_vertex_gemini(
     project_id: str,
     location: str,
@@ -54,7 +67,7 @@ def call_vertex_gemini(
     timeout_sec: int = 120,
 ) -> Tuple[str, float, Dict[str, Any]]:
     """Invoke Vertex AI Gemini `:generateContent` over REST using ADC credentials."""
-    token = get_gcp_access_token()
+    token = _get_vertex_access_token()
     if location == "global":
         host = "https://aiplatform.googleapis.com"
     else:
