@@ -348,6 +348,23 @@ def _build_stand_gantt(
                 }
             )
 
+    # Add blocked / AOG stand intervals directly as timeline bars so labels align pixel-perfectly on every row
+    for b_sid, windows in sc.get("blocked_stands", {}).items():
+        if b_sid in stand_meta:
+            st_info = stand_meta[b_sid]
+            y_lbl = f"{b_sid} ({'C' if st_info['is_contact'] else 'R'}·{st_info['max_icao_code']})"
+            for ws, we in windows:
+                records.append(
+                    {
+                        "Stand": y_lbl,
+                        "Start": _min_to_dt(ws),
+                        "Finish": _min_to_dt(we),
+                        "Flight": "AOG BLOCKED",
+                        "Category": "AOG Blocked (Out of Service)",
+                        "Details": f"Stand {b_sid} out of service (Aircraft on Ground) {format_hhmm(ws)}–{format_hhmm(we)}",
+                    }
+                )
+
     df = pd.DataFrame(records)
     y_labels = [
         f"{sid} ({'C' if stand_meta[sid]['is_contact'] else 'R'}·{stand_meta[sid]['max_icao_code']})"
@@ -355,6 +372,7 @@ def _build_stand_gantt(
     ]
     color_map = {
         "Hard Safety Conflict": "#dc2626",
+        "AOG Blocked (Out of Service)": "#fecaca",
         "Locked (On-Blocks)": "#475569",
         "VIP Charter / Priority": "#f59e0b",
         "International (INT)": "#2563eb",
@@ -372,32 +390,15 @@ def _build_stand_gantt(
         color_discrete_map=color_map,
         title=title,
     )
-    fig.update_yaxes(autorange="reversed", title="")
+    fig.update_yaxes(categoryorder="array", categoryarray=y_labels, autorange="reversed", title="")
     fig.update_xaxes(tickformat="%H:%M", title="Time of Day (IST)")
     fig.update_traces(textposition="inside", insidetextanchor="middle", textfont_size=10)
-
-    for b_sid, windows in sc.get("blocked_stands", {}).items():
-        if b_sid in stand_meta:
-            y_lbl = f"{b_sid} ({'C' if stand_meta[b_sid]['is_contact'] else 'R'}·{stand_meta[b_sid]['max_icao_code']})"
-            y_idx = y_labels.index(y_lbl)
-            for ws, we in windows:
-                fig.add_shape(
-                    type="rect",
-                    x0=_min_to_dt(ws),
-                    x1=_min_to_dt(we),
-                    y0=y_idx - 0.45,
-                    y1=y_idx + 0.45,
-                    fillcolor="rgba(220, 38, 38, 0.24)",
-                    line=dict(color="#dc2626", width=1.5, dash="dot"),
-                    layer="below",
-                )
-                fig.add_annotation(
-                    x=_min_to_dt((ws + we) // 2),
-                    y=y_lbl,
-                    text="AOG BLOCKED",
-                    showarrow=False,
-                    font=dict(color="#991b1b", size=9, family="monospace"),
-                )
+    fig.update_traces(
+        selector={"name": "AOG Blocked (Out of Service)"},
+        marker_line_color="#dc2626",
+        marker_line_width=1.5,
+        textfont_color="#991b1b",
+    )
 
     trig_dt = _min_to_dt(sc["trigger_time_min"])
     fig.add_vline(x=trig_dt, line_width=2, line_dash="dash", line_color="#f97316")
@@ -441,8 +442,7 @@ def _render_stand_control_tower() -> None:
         <div class="scenario-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
             <div>
-              <div style="font-size:0.75rem; color:#64748b; font-weight:600;">Active Airport Disruption (Synthetic Hero)</div>
-              <div style="font-size:1.05rem; font-weight:700; color:#0f172a;">{sc['scenario_id']} · {sc['title']}</div>
+              <div style="font-size:1.08rem; font-weight:700; color:#0f172a;">{sc['title']}</div>
             </div>
             <div style="text-align:right; font-size:0.82rem; color:#475569;">
               Site: <b>Navi Mumbai International Airport (NMIA)</b><br/>
