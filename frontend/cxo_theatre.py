@@ -542,7 +542,7 @@ def build_cxo_theatre_html(stand_res: Dict[str, Any]) -> str:
 
   .kpi-strip {{
     display: grid;
-    grid-template-columns: repeat(4, minmax(105px, 1fr));
+    grid-template-columns: repeat(3, minmax(115px, 1fr));
     gap: 8px;
     flex: 0 0 auto;
   }}
@@ -972,13 +972,9 @@ def build_cxo_theatre_html(stand_res: Dict[str, Any]) -> str:
 </head>
 <body>
 <div class="theatre">
-  <!-- Top Story & View Bar -->
+  <!-- Top Story Bar -->
   <div class="topbar">
     <div class="pill-group" id="chapterPills"></div>
-    <div class="view-switch">
-      <button class="view-btn active" id="btnViewApron" onclick="setView('apron')">✈️ 2D Apron Map</button>
-      <button class="view-btn" id="btnViewGantt" onclick="setView('gantt')">📊 Flight-Glide Gantt</button>
-    </div>
   </div>
 
   <!-- Executive Narrative + Rolling KPI Strip -->
@@ -1006,11 +1002,6 @@ def build_cxo_theatre_html(stand_res: Dict[str, Any]) -> str:
         <div class="kpi-label">Solve Latency</div>
         <div class="kpi-val" id="kpiLat">—</div>
         <div class="kpi-sub" id="kpiLatSub">Wall-clock</div>
-      </div>
-      <div class="kpi-box" id="kpiEgressBox">
-        <div class="kpi-label">Data Egress</div>
-        <div class="kpi-val" id="kpiEgress">—</div>
-        <div class="kpi-sub" id="kpiEgressSub">Live ops schedule</div>
       </div>
     </div>
   </div>
@@ -1042,37 +1033,9 @@ def build_cxo_theatre_html(stand_res: Dict[str, Any]) -> str:
         </div>
       </div>
     </div>
-
-    <!-- PANE B: Smooth Flight-Glide Gantt -->
-    <div class="stage-pane" id="paneGantt">
-      <div class="gantt-wrap">
-        <div class="gantt-header">
-          <div style="font-weight:700;color:#0f172a;" id="ganttTitle">Live Stand Timeline — Smooth Flight Glide</div>
-          <div class="legend-inline">
-            <span><span class="leg-dot" style="background:#0ea5e9;"></span>DOM</span>
-            <span><span class="leg-dot" style="background:#2563eb;"></span>INT</span>
-            <span><span class="leg-dot" style="background:#f59e0b;"></span>VIP</span>
-            <span><span class="leg-dot" style="background:#475569;"></span>Locked</span>
-            <span><span class="leg-dot" style="background:#ede9fe;border:1.5px solid #7c3aed;"></span>AOG Blocked</span>
-            <span><span class="leg-dot" style="background:#dc2626;"></span>Hard Conflict</span>
-          </div>
-        </div>
-        <div class="gantt-grid">
-          <div class="gantt-axis">
-            <div class="gantt-axis-lbl">STAND (TYPE·ICAO)</div>
-            <div class="gantt-axis-track" id="ganttAxisTrack"></div>
-          </div>
-          <div class="gantt-body">
-            <div class="gantt-rows-lbl" id="ganttRowLabels"></div>
-            <div class="gantt-canvas" id="ganttCanvas"></div>
-          </div>
-        </div>
-      </div>
-      <div class="viol-banner" id="ganttViolBanner"></div>
-    </div>
   </div>
 
-  <!-- Bottom Keynote Controls + Live 8-Gate Strip -->
+  <!-- Bottom Keynote Controls -->
   <div class="footer-bar">
     <div class="ctrl-group">
       <button class="ctrl-btn" onclick="stepChapter(-1)">⏮ Prev</button>
@@ -1084,7 +1047,6 @@ def build_cxo_theatre_html(stand_res: Dict[str, Any]) -> str:
         Pause after each chapter
       </label>
     </div>
-    <div class="gate-strip" id="gateStrip"></div>
   </div>
 </div>
 
@@ -1238,17 +1200,6 @@ function initStaticUI() {{
     }});
   }}
 
-  // Build 8-Gate Strip
-  const gs = document.getElementById("gateStrip");
-  gs.innerHTML = "";
-  DATA.gates.forEach(g => {{
-    const sp = document.createElement("span");
-    sp.className = "g-chip";
-    sp.id = "gChip_" + g.key;
-    sp.textContent = g.label;
-    gs.appendChild(sp);
-  }});
-
   // Configure Time Slider
   const sl = document.getElementById("timeSlider");
   sl.min = String(DATA.scenario.min_t);
@@ -1259,7 +1210,6 @@ function initStaticUI() {{
     renderApronMap();
   }};
 
-  buildGanttSkeleton();
   buildApronStaticSvg();
 }}
 
@@ -1749,35 +1699,10 @@ function triggerScanBeam(isPass) {{
   beam.classList.add("animating");
 }}
 
-function renderGateStrip(d, animateStagger) {{
-  const countsByGate = {{}};
-  (d.violations || []).forEach(v => {{
-    countsByGate[v.gate] = (countsByGate[v.gate] || 0) + 1;
-  }});
-
-  DATA.gates.forEach((g, idx) => {{
-    const chip = document.getElementById("gChip_" + g.key);
-    if (!chip) return;
-    const ok = d.gate_summary[g.key] !== false;
-    const apply = () => {{
-      chip.className = "g-chip " + (ok ? "pass" : "fail");
-      chip.textContent = ok ? `✓ ${{g.label}}` : `✗ ${{g.label}} (${{countsByGate[g.key] || 1}})`;
-    }};
-    if (animateStagger) {{
-      chip.className = "g-chip";
-      chip.textContent = g.label;
-      setTimeout(apply, 140 + idx * 120);
-    }} else {{
-      apply();
-    }}
-  }});
-}}
-
 function renderKPIs(ch, d) {{
   const sBox = document.getElementById("kpiSafetyBox");
   const cBox = document.getElementById("kpiContactBox");
   const lBox = document.getElementById("kpiLatBox");
-  const eBox = document.getElementById("kpiEgressBox");
 
   sBox.className = "kpi-box " + (d.is_valid ? "success" : "danger");
   document.getElementById("kpiSafety").textContent = d.is_valid ? "8/8 PASS" : `FAIL (${{d.violation_count}})`;
@@ -1790,10 +1715,6 @@ function renderKPIs(ch, d) {{
   lBox.className = "kpi-box " + (ch.id === "pure_llm" ? "danger" : (ch.id === "evolved" ? "success" : ""));
   document.getElementById("kpiLat").textContent = ch.id === "disrupted" ? "—" : (d.latency_ms >= 1000 ? (d.latency_ms / 1000).toFixed(2) + " s" : d.latency_ms.toFixed(1) + " ms");
   document.getElementById("kpiLatSub").textContent = ch.id === "pure_llm" ? "Live LLM call" : (ch.id === "disrupted" ? "Unresolved crisis" : "Deterministic Python");
-
-  eBox.className = "kpi-box " + (d.egress_bytes > 0 ? "danger" : (ch.id === "evolved" ? "success" : ""));
-  document.getElementById("kpiEgress").textContent = d.egress_bytes > 0 ? d.egress_bytes.toLocaleString() + " B" : "0 B";
-  document.getElementById("kpiEgressSub").textContent = d.egress_bytes > 0 ? "Sent to LLM API" : "Zero ops egress";
 }}
 
 function renderActiveState(animateEffects) {{
@@ -1825,17 +1746,17 @@ function renderActiveState(animateEffects) {{
     ? `<b>Hard Ramp Violations Detected (${{d.violation_count}}):</b> ` +
       d.violations.slice(0, 3).map(v => `[${{v.gate}}] ${{v.message}}`).join(" &nbsp;|&nbsp; ")
     : "";
-  ["apronViolBanner", "ganttViolBanner"].forEach(id => {{
-    const b = document.getElementById(id);
-    b.innerHTML = violText;
-    b.classList.toggle("visible", Boolean(violText));
-  }});
+  const ab = document.getElementById("apronViolBanner");
+  if (ab) {{
+    ab.innerHTML = violText;
+    ab.classList.toggle("visible", Boolean(violText));
+  }}
 
   renderKPIs(ch, d);
 
-  // Set Apron clock — smoothly sweep 20 min into peak moment when animating on Apron view
+  // Set Apron clock — smoothly sweep 20 min into peak moment when animating
   stopClockPlay();
-  if (animateEffects && state.view === "apron") {{
+  if (animateEffects) {{
     const targetM = d.peak_minute;
     let curM = Math.max(DATA.scenario.min_t, targetM - 20);
     state.clockMin = curM;
@@ -1847,7 +1768,6 @@ function renderActiveState(animateEffects) {{
         state.clockMin = targetM;
         renderApronMap();
         triggerScanBeam(d.is_valid);
-        renderGateStrip(d, true);
         return;
       }}
       state.clockMin = curM;
@@ -1857,12 +1777,7 @@ function renderActiveState(animateEffects) {{
   }} else {{
     state.clockMin = d.peak_minute;
     renderApronMap();
-    renderGateStrip(d, animateEffects);
-    if (animateEffects) {{
-      setTimeout(() => triggerScanBeam(d.is_valid), state.view === "gantt" ? 550 : 100);
-    }}
   }}
-  renderGantt();
   state.prevAssignments = d.assignments;
 }}
 
@@ -1880,16 +1795,6 @@ function syncPlayButtonLabel() {{
 function goToChapter(idx, animateEffects) {{
   state.chapterIdx = Math.max(0, Math.min(DATA.chapters.length - 1, idx));
   renderActiveState(animateEffects);
-}}
-
-function setView(v) {{
-  state.view = v;
-  document.getElementById("btnViewApron").classList.toggle("active", v === "apron");
-  document.getElementById("btnViewGantt").classList.toggle("active", v === "gantt");
-  document.getElementById("paneApron").classList.toggle("active", v === "apron");
-  document.getElementById("paneGantt").classList.toggle("active", v === "gantt");
-  if (v === "gantt") renderGantt();
-  else renderApronMap();
 }}
 
 function stepChapter(delta) {{

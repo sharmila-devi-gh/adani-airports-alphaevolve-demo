@@ -1,8 +1,8 @@
 # Detailed CXO Presenter Demo Script — Pure LLM vs. Google Cloud AlphaEvolve
 ## Adani Airports — Stand Disruption Recovery
 
-**Primary Flow:** Tab 2 — **`🎬 CXO Animated Story`** (4-Chapter 2D Airport Apron Map + Smooth Flight-Glide Gantt — **5–6 min**)  
-**Optional Q&A Deep-Dive:** Tab 1 — **`🛠️ Live Control Tower`** (STEP 1–4 Live Run, Comparison Table & L2 Governance — **2–3 min**)  
+**Primary Flow:** Tab 2 — **`2D- Apron Map`** (4-Chapter Animated 2D Airport Apron Map — **5–6 min**)  
+**Optional Q&A Deep-Dive:** Tab 1 — **`🛠️ Live Control Tower`** (STEP 1–4 Live Run, Interactive Stand Gantt, Comparison Table & L2 Governance — **2–3 min**)  
 **Designed for Non-Aviation Presenters:** Every airport acronym and technical term is **expanded in full** both in the Quick Reference Table below and inline inside the exact spoken talk track so you can present fluently to a CXO audience without an aviation background.
 
 > **Benchmark Transparency Note:** This demo uses synthetic airport replay data modeled on Navi Mumbai International Airport (NMIA) and Mumbai Chhatrapati Shivaji Maharaj International Airport (CSMIA) rules. True production baselines are captured inside the customer Virtual Private Cloud (VPC) during a Days 1–30 shadow pilot.
@@ -49,15 +49,15 @@ Review this 2-minute legend once before presenting — every abbreviation shown 
   ```
 - **Presenter Prep:**
   1. Collapse any browser bookmarks bar (`Ctrl+Shift+B` / `Cmd+Shift+B`) so the full 16:9 theatre fits cleanly with zero scrolling.
-  2. Click the **`🎬 CXO Animated Story`** tab right before you begin (or switch to it live as you open — the Chapter 1 arrival animation starts automatically the moment the tab opens!).
+  2. Click the **`2D- Apron Map`** tab right before you begin (or switch to it live as you open — the Chapter 1 arrival animation starts automatically the moment the tab opens!).
   3. Keep **`Pause after each chapter`** checked (default) so you control the pace like keynote slides — click **`▶ Next Chapter`** (or press **`→`** / **`Space`** after clicking inside the stage) to advance one chapter at a time! *(Uncheck it only if you want hands-free continuous autoplay.)*
 
 ---
 
-## 3. Primary CXO Keynote Walkthrough — Tab 2: `🎬 CXO Animated Story` (5–6 Minutes)
+## 3. Primary CXO Keynote Walkthrough — Tab 2: `2D- Apron Map` (5–6 Minutes)
 
 ### Opening — Frame the Executive Question `(0:00 – 0:30)`
-- **Screen:** Top header (`Adani Airports — Stand Disruption Recovery`), Tab 2 (**`🎬 CXO Animated Story`**) active on **`✈️ 2D Apron Map`** and **`1. Crisis Hits`**.
+- **Screen:** Top header (`Adani Airports — Stand Disruption Recovery`), Tab 2 (**`2D- Apron Map`**) active on **`1. Crisis Hits`**.
 - **Say:**
   > *"Thank you for your time. Today I want to show **Google Cloud AlphaEvolve** tackling one of the most complex real-time operational bottlenecks in an airport: **Stand Disruption Recovery** — deciding where to park dozens of aircraft when fog, mechanical breakdowns, and last-minute aircraft swaps hit simultaneously.*
   >
@@ -90,7 +90,7 @@ Review this 2-minute legend once before presenting — every abbreviation shown 
 
 ### Chapter 3 — `3. Pure LLM (Failed)` (`2:15 – 3:30`)
 - **Action:** Click **`▶ Next Chapter`** (or **`3. Pure LLM (Failed)`**).
-  - *(Optional live proof if a CXO asks "did Gemini really do that live?": click **`⚡ Re-Run Live Gemini`** in the top utility strip — it calls live Vertex AI `gemini-3.8-flash` in ~4 seconds and updates the stage live!)*
+  - *(Optional live proof if a CXO asks "did Gemini really do that live?": click **`Run`** in the top utility strip — it calls live Vertex AI `gemini-3.8-flash` in ~4 seconds and updates the stage live!)*
 - **Visual on Screen:**
   - The apron clock sweeps right to the peak collision window (`~08:10 IST`).
   - **Dramatic Visual:** Inside **`MARS 2` (Pier B)**, narrowbody **`FL-010` (`S12B`)** flashes **pulsing crimson red** right next to widebody **`AI-612` (`S12`)** with the callout **`✗ MARS WINGTIP LOCK`**, alongside buffer breaches on **`R01`/`R02`**!
@@ -118,12 +118,8 @@ Review this 2-minute legend once before presenting — every abbreviation shown 
 
 ---
 
-### The "Flight-Glide" Encore & Verifier Proof `(4:45 – 5:45)`
-- **Action 1 (Visual Showstopper):** Click **`📊 Flight-Glide Gantt`** in the top-right pill switch of the theatre.
-  - Click **`1. Crisis Hits`** → then click **`4. AlphaEvolve`** (and toggle `Opt A` / `Opt B` / `Opt C`)!
-  - **Visual:** All **33 real flight bars physically glide smoothly across the 22 stand rows**, lifting cleanly out of the purple `AOG BLOCKED` and crimson conflict rows into safe contact stands!
-  - **Say:** *"For your operations planners, one click switches from the 2D apron to the **Flight-Glide Gantt** — you can literally watch every displaced aircraft glide out of the purple AOG bays and crimson conflicts into verified stands in 6 milliseconds, with zero overlaps across the entire 4-hour morning bank."*
-- **Action 2 (Trust & Guardrails — 30 sec):** Click **`ℹ️ 8-Gate Ramp Verifier`** right above the theatre to open the clean 3-Tier Verifier dialog:
+### Verifier Proof `(4:45 – 5:15)`
+- **Action (Trust & Guardrails — 30 sec):** Click **`ℹ️ 8-Gate Ramp Verifier`** right above the apron map to open the clean 3-Tier Verifier dialog:
   - **Say:** *"Everything is protected by our **3-Tier Deterministic Verifier**: **Tier 1** enforces all **8 hard physical ramp safety gates** with zero tolerance; **Tier 2** uses an **Abstract Syntax Tree (AST)** guard to verify pure deterministic Python with zero network/file access and a hard `< 500 ms` speed cap; and **Tier 3** scores business KPIs across **14 training scenarios** and **5 completely unseen held-out scenarios** — achieving a **+24 point generalization jump** on unseen disruptions."*
   - Close the dialog.
 
@@ -150,7 +146,7 @@ Click the **`🛠️ Live Control Tower`** tab to reveal the full interactive **
 
 | Likely CXO Question | Plain-English, Credible Answer |
 | :--- | :--- |
-| **"Is the animation pre-recorded or driven by real live data?"** | **100% real live data.** Every aircraft position, purple AOG block, crimson MARS wingtip collision, flight glide, and `6.3 ms` timing is rendered directly from the live Python solver and live `gemini-3.8-flash` output — and clicking **`⚡ Re-Run Live Gemini`** refreshes the Vertex AI call on stage. |
+| **"Is the animation pre-recorded or driven by real live data?"** | **100% real live data.** Every aircraft position, purple AOG block, crimson MARS wingtip collision, flight glide, and `6.3 ms` timing is rendered directly from the live Python solver and live `gemini-3.8-flash` output — and clicking **`Run`** refreshes the Vertex AI call on stage. |
 | **"Does this optimize boarding gates too, or only stands?"** | This demo optimizes **aircraft parking stands** (where each contact stand pairs 1:1 with its aerobridge gate). Independent multi-gate boarding lounges or shared bus-gate pooling can be added directly as a Gate 9 constraint in Phase 2 without changing the AlphaEvolve architecture. |
 | **"Why is this better than traditional OR solvers (Gurobi / CPLEX)?"** | Traditional MILP solvers take weeks of specialist modeling to encode non-linear ramp physics (MARS locks, 25-min Swing sweeps, short-connect walks, 3 Pareto options) and can stall unpredictably under severe disruption. AlphaEvolve discovers fast domain heuristics directly against your exact Python business rules in minutes, running deterministically in `< 15 ms` with zero solver seat licenses. |
 | **"Can AlphaEvolve ever hallucinate an unsafe stand?"** | **No.** Zero LLMs run at production time — only deterministic, human-reviewable Python executes, double-checked by the immutable 8-gate safety verifier before L2 Approve even unlocks. |

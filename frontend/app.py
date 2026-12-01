@@ -889,7 +889,7 @@ def _render_cxo_animation_mode() -> None:
     if cxo_res is None:
         cxo_res = demo_service.run_stand_comparison(selected_id)
 
-    bar_l, bar_m, bar_r = st.columns([3.5, 1.25, 1.15])
+    bar_l, bar_m, bar_r = st.columns([4.15, 0.7, 1.15])
     with bar_l:
         sc = cxo_res["scenario"]
         rm = cxo_res.get("run_meta")
@@ -903,11 +903,11 @@ def _render_cxo_animation_mode() -> None:
             f"{len(sc['flights'])} Flights · 22 Stands{live_tag}"
         )
     with bar_m:
-        if st.button("⚡ Re-Run Live Gemini", key="cxo_rerun_btn", use_container_width=True):
+        if st.button("Run", key="cxo_rerun_btn", use_container_width=True):
             with st.status("Running Live Vertex AI Gemini vs. AlphaEvolve...", expanded=False) as status:
                 live_res = demo_service.run_live_stand_head_to_head(selected_id)
                 st.session_state["live_stand_res"] = live_res
-                status.update(label="Live Head-to-Head Refreshed", state="complete")
+                status.update(label="Live Head-to-Head Complete", state="complete")
             st.rerun()
     with bar_r:
         if st.button("ℹ️ 8-Gate Ramp Verifier", key="cxo_verifier_btn", use_container_width=True):
@@ -933,7 +933,7 @@ def main() -> None:
             st.cache_data.clear()
             st.rerun()
 
-    tab_control, tab_cxo = st.tabs(["🛠️ Live Control Tower", "🎬 CXO Animated Story"])
+    tab_control, tab_cxo = st.tabs(["🛠️ Live Control Tower", "2D- Apron Map"])
     with tab_control:
         _render_stand_control_tower()
     with tab_cxo:
