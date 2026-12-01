@@ -410,8 +410,11 @@ def _render_stand_control_tower() -> None:
     selected_id = hero_sc.scenario_id
     sc_dict = hero_sc.to_dict()
 
-    # Compute baseline conflict count quickly for Step 1 header without revealing solver outputs
+    # Compute disrupted baseline quickly for Step 1 header & pre-Run Gantt without revealing solver outputs
     res = st.session_state.get("live_stand_res")
+    pre_run_stand_res: Dict[str, Any] = {}
+    pre_run_plan_dict: Dict[str, Any] = {}
+    pre_run_val_dict: Dict[str, Any] = {}
     if res is not None:
         base_conflicts = res["disrupted_baseline"]["validation"]["hard_violation_count"]
     else:
@@ -426,7 +429,11 @@ def _render_stand_control_tower() -> None:
                 StandAssignment(f.flight_id, f.baseline_stand_id, f.baseline_gate_id) for f in hero_sc.flights
             ),
         )
-        base_conflicts = validate_stand_plan(_cfg, hero_sc, _base_plan).hard_violation_count
+        _base_val = validate_stand_plan(_cfg, hero_sc, _base_plan)
+        base_conflicts = _base_val.hard_violation_count
+        pre_run_stand_res = {"scenario": sc_dict, "airport_config": _cfg.to_dict()}
+        pre_run_plan_dict = _base_plan.to_dict()
+        pre_run_val_dict = _base_val.to_dict()
 
     # ── STEP 1: Active Airport Disruption Scenario ──────────────────────────
     _step_header(1, "Active Airport Disruption Scenario")
@@ -461,6 +468,22 @@ def _render_stand_control_tower() -> None:
                 ]
             )
             st.dataframe(ev_df, use_container_width=True, hide_index=True)
+
+    # Before clicking "Run", show the Disrupted Baseline Gantt so the audience sees the conflicts live
+    if res is None:
+        base_viol_ids = {v["entity_id"] for v in pre_run_val_dict.get("violations", [])}
+        if pre_run_val_dict.get("violations"):
+            st.error(
+                f"**Disrupted Baseline — {base_conflicts} Hard Ramp Safety Conflicts Detected:** "
+                + " | ".join(v["message"] for v in pre_run_val_dict["violations"][:4])
+            )
+        fig_pre = _build_stand_gantt(
+            pre_run_stand_res,
+            pre_run_plan_dict,
+            "Stand & Gate Gantt — Disrupted Baseline (Unresolved Hard Conflicts)",
+            base_viol_ids,
+        )
+        st.plotly_chart(fig_pre, use_container_width=True)
 
     # ── STEP 2: Head-to-Head Pure LLM vs. AlphaEvolve + Verifier Button ─────
     h_left, h_right = st.columns([3.4, 1.0])
