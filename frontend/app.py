@@ -186,6 +186,17 @@ st.markdown(
         background-color: #047857 !important;
         border-color: #047857 !important;
       }
+      [data-testid="stBaseButton-segmented_controlActive"] {
+        background-color: #1a73e8 !important;
+        border-color: #1a73e8 !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+      }
+      [data-testid="stBaseButton-segmented_control"] {
+        background-color: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        color: #334155 !important;
+      }
     </style>
     """,
     unsafe_allow_html=True,
@@ -215,6 +226,36 @@ def _step_header(step_num: int, title: str) -> None:
         f'<span class="step-title">{title}</span></div>',
         unsafe_allow_html=True,
     )
+
+
+def _segmented_choice(label: str, options: List[str], default: str, state_key: str) -> str:
+    """Render a clean single-row pill selector (zero radio circles, None-safe)."""
+    if state_key not in st.session_state or st.session_state[state_key] not in options:
+        st.session_state[state_key] = default
+    widget_key = f"_{state_key}_seg"
+    if hasattr(st, "segmented_control"):
+        if widget_key not in st.session_state or st.session_state[widget_key] not in options:
+            st.session_state[widget_key] = st.session_state[state_key]
+        chosen = st.segmented_control(
+            label,
+            options=options,
+            selection_mode="single",
+            key=widget_key,
+        )
+        if chosen is None:
+            chosen = st.session_state[state_key]
+        else:
+            st.session_state[state_key] = chosen
+        return chosen
+    chosen = st.radio(
+        label,
+        options=options,
+        index=options.index(st.session_state[state_key]),
+        horizontal=True,
+        key=widget_key,
+    )
+    st.session_state[state_key] = chosen
+    return chosen
 
 
 def _render_gate_pills(validation: Dict[str, Any]) -> str:
@@ -643,21 +684,49 @@ def _render_stand_control_tower() -> None:
     # ── STEP 3: Choose Recovery Strategy & Inspect Live Gantt ───────────────
     _step_header(3, "Choose Recovery Strategy & Inspect Live Stand & Gate Gantt")
 
-    view_choices = {
-        "🔴 Disrupted Baseline (Unresolved Conflicts)": ("disrupted", "disrupted"),
-        f"🟠 Pure LLM Output ({pure_llm_model})": ("pure_llm", "pure_llm"),
-        "⚪ Before AlphaEvolve Baseline": ("gen0", "max_contact"),
-        "🟢 Option A: Max Contact Stands (AlphaEvolve)": ("evolved", "max_contact"),
-        "🔵 Option B: Min Disruption (AlphaEvolve)": ("evolved", "min_disruption"),
-        "🟡 Option C: Weather Buffer Resilience (AlphaEvolve)": ("evolved", "weather_resilience"),
-    }
-    selected_view = st.radio(
-        "Compare Schedule on Live Gantt",
-        list(view_choices.keys()),
-        index=3,
-        horizontal=True,
+    pure_llm_pill = (
+        "Pure LLM (Passed)"
+        if (pure_llm is not None and pure_llm["validation"]["is_valid"])
+        else "Pure LLM (Failed)"
     )
-    source_key, policy_key = view_choices[selected_view]
+    engine_options = [
+        "Disrupted",
+        "Before AlphaEvolve",
+        pure_llm_pill,
+        "AlphaEvolve (Verified)",
+    ]
+    selected_engine = _segmented_choice(
+        "View Schedule",
+        engine_options,
+        "AlphaEvolve (Verified)",
+        "stand_engine_choice",
+    )
+
+    strategy_map = {
+        "Option A: Max Contact": "max_contact",
+        "Option B: Min Disruption": "min_disruption",
+        "Option C: Weather Resilience": "weather_resilience",
+    }
+    if selected_engine == "AlphaEvolve (Verified)":
+        selected_strategy = _segmented_choice(
+            "Strategy",
+            list(strategy_map.keys()),
+            "Option A: Max Contact",
+            "stand_strategy_choice",
+        )
+        source_key, policy_key = "evolved", strategy_map[selected_strategy]
+        gantt_title = f"Stand & Gate Gantt — AlphaEvolve · {selected_strategy}"
+    else:
+        selected_strategy = st.session_state.get("stand_strategy_choice", "Option A: Max Contact")
+        if selected_strategy not in strategy_map:
+            selected_strategy = "Option A: Max Contact"
+        if selected_engine == "Disrupted":
+            source_key, policy_key = "disrupted", "disrupted"
+        elif selected_engine == "Before AlphaEvolve":
+            source_key, policy_key = "gen0", "max_contact"
+        else:
+            source_key, policy_key = "pure_llm", "pure_llm"
+        gantt_title = f"Stand & Gate Gantt — {selected_engine}"
 
     if source_key == "disrupted":
         active_obj = disrupted
@@ -715,7 +784,7 @@ def _render_stand_control_tower() -> None:
         )
 
     if active_obj.get("plan"):
-        fig_gantt = _build_stand_gantt(res, active_obj["plan"], f"Stand & Gate Gantt — {selected_view}", violated_ids)
+        fig_gantt = _build_stand_gantt(res, active_obj["plan"], gantt_title, violated_ids)
         st.plotly_chart(fig_gantt, use_container_width=True)
     else:
         st.info("Run `python3 scripts/run_pure_llm_baseline.py --direct-only` (~5s) to plot Pure LLM stand bars on this Gantt chart.")
@@ -759,7 +828,7 @@ def _render_stand_control_tower() -> None:
     st.markdown("**Side-by-Side Comparison: Pure LLM vs. Before AlphaEvolve vs. AlphaEvolve**")
     st.dataframe(pd.DataFrame(pareto_rows), use_container_width=True, hide_index=True)
 
-    chosen_pol_for_release = policy_key if source_key == "evolved" else "max_contact"
+    chosen_pol_for_release = strategy_map[selected_strategy]
     with st.expander("AOCC Duty Manager Executive Summary", expanded=False):
         st.markdown(demo_service.build_executive_brief(res, chosen_pol_for_release))
 
@@ -772,7 +841,7 @@ def _render_stand_control_tower() -> None:
     g_col1, g_col2, g_col3 = st.columns([1.2, 1.2, 1.8])
     with g_col1:
         if st.button(
-            f"✅ Approve & Release '{chosen_pol_for_release}' (L2)",
+            f"✅ Approve & Release '{selected_strategy}' (L2)",
             disabled=not can_release,
             type="primary",
             use_container_width=True,
