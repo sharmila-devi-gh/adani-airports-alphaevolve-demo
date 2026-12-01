@@ -1988,10 +1988,24 @@ document.getElementById("chkPausePerChapter").addEventListener("change", () => {
   syncPlayButtonLabel();
 }});
 
-// Boot cleanly on Chapter 1 (Crisis Hits)
+// Boot cleanly on Chapter 1 (Crisis Hits) and replay entrance smoothly when tab becomes visible
 initStaticUI();
 syncPlayButtonLabel();
-goToChapter(0, true);
+goToChapter(0, false);
+
+let hasPlayedOnVisible = false;
+if (typeof IntersectionObserver !== "undefined") {{
+  const obs = new IntersectionObserver((entries) => {{
+    if (!hasPlayedOnVisible && entries.some(e => e.isIntersecting)) {{
+      hasPlayedOnVisible = true;
+      goToChapter(0, true);
+      obs.disconnect();
+    }}
+  }}, {{ threshold: 0.1 }});
+  obs.observe(document.querySelector(".theatre"));
+}} else {{
+  goToChapter(0, true);
+}}
 </script>
 </body>
 </html>

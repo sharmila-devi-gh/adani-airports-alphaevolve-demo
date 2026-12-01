@@ -29,11 +29,12 @@ class DemoAppAndServiceTest(unittest.TestCase):
         for expected in (
             "main",
             "_render_stand_control_tower",
+            "_render_cxo_animation_mode",
             "_show_verifiers_dialog",
         ):
             self.assertIn(expected, fn_names)
-        # Single-page Stand & Gate Control Tower: no tabs, no Wave-1 UI, no "Demo 1", no code diff viewer
-        self.assertNotIn("st.tabs", src)
+        # Two-tab Stand Disruption Recovery UI (Live Control Tower + CXO Animated Story), no Wave-1 / Demo 1 / code diff
+        self.assertIn("st.tabs", src)
         self.assertNotIn("Demo 1", src)
         self.assertNotIn("diff_patch", src)
         self.assertNotIn("Wave-1", src)

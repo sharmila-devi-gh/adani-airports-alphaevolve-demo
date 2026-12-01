@@ -903,7 +903,7 @@ def _render_cxo_animation_mode() -> None:
             f"{len(sc['flights'])} Flights · 22 Stands{live_tag}"
         )
     with bar_m:
-        if st.button("⚡ Re-Run Live Gemini", use_container_width=True):
+        if st.button("⚡ Re-Run Live Gemini", key="cxo_rerun_btn", use_container_width=True):
             with st.status("Running Live Vertex AI Gemini vs. AlphaEvolve...", expanded=False) as status:
                 live_res = demo_service.run_live_stand_head_to_head(selected_id)
                 st.session_state["live_stand_res"] = live_res
@@ -919,16 +919,13 @@ def _render_cxo_animation_mode() -> None:
 
 def main() -> None:
     # Clean white Control Tower header (Stand Disruption Recovery only)
-    hdr_l, hdr_m, hdr_r = st.columns([4.15, 1.55, 0.8])
+    hdr_l, hdr_r = st.columns([5.5, 1.0])
     with hdr_l:
         st.markdown(
             '<div class="eyebrow">GOOGLE CLOUD · ALPHAEVOLVE LIVE CONTROL TOWER</div>'
             '<div class="page-title">✈️ Adani Airports — Stand Disruption Recovery</div>',
             unsafe_allow_html=True,
         )
-    with hdr_m:
-        st.markdown("<div style='height:0.85rem'></div>", unsafe_allow_html=True)
-        cxo_mode = st.toggle("🎬 CXO Animation Mode", key="cxo_animation_mode", value=False)
     with hdr_r:
         st.markdown("<div style='height:0.65rem'></div>", unsafe_allow_html=True)
         if st.button("Reset", use_container_width=True):
@@ -936,10 +933,11 @@ def main() -> None:
             st.cache_data.clear()
             st.rerun()
 
-    if cxo_mode:
-        _render_cxo_animation_mode()
-    else:
+    tab_control, tab_cxo = st.tabs(["🛠️ Live Control Tower", "🎬 CXO Animated Story"])
+    with tab_control:
         _render_stand_control_tower()
+    with tab_cxo:
+        _render_cxo_animation_mode()
 
 
 if __name__ == "__main__":
